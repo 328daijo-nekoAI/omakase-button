@@ -35,7 +35,7 @@ button.go{background:var(--c);border-color:var(--c);color:#fff}
 .cur{position:absolute;width:30px;height:40px}.cur text{font:700 13px sans-serif}
 .cur.me{left:27%;top:52%}.cur.it{left:78%;top:46%;animation:mv 5s ease-in-out infinite alternate}
 @keyframes mv{0%{transform:none}40%{transform:translate(-70px,-50px)}70%{transform:translate(40px,-64px)}100%{transform:translate(20px,30px)}}
-.desk .pill{position:absolute;left:50%;transform:translateX(-50%);top:10px;z-index:2;display:flex;gap:8px;background:#17191f;color:#fff;padding:9px 16px;border-radius:99px;font-weight:700;font-size:14px}
+.desk .pill{position:absolute;left:50%;transform:translateX(-50%);top:10px;z-index:2;display:flex;gap:8px;background:#17191f;color:#fff;padding:6px 12px;border-radius:99px}.desk .pill span{display:grid;place-items:center;width:44px;height:34px;border-radius:99px}.desk .pill .on{background:var(--c)}.desk .pill svg{width:21px;height:21px}
 #land .row{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:18px 0 6px}#land .seg{width:min(100%,340px)}
 #land .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:8px 36px;margin-top:26px}
 #land h2{font-size:19px;margin:10px 0 2px}#land p{margin:0 0 8px}
@@ -49,14 +49,18 @@ button.go{background:var(--c);border-color:var(--c);color:#fff}
   <div class="win it"><b>Claudeの作業</b><i></i><i style="width:70%"></i><i style="width:90%"></i></div>
   <svg class="cur me" viewBox="0 0 30 40" aria-hidden="true"><path d="M2 2v28l8-7 5 12 6-3-5-11h11z" fill="#1b1d24" stroke="#fff" stroke-width="2"/></svg>
   <svg class="cur it" viewBox="0 0 30 40" aria-hidden="true"><path d="M2 2v28l8-7 5 12 6-3-5-11h11z" fill="#d8431c" stroke="#fff" stroke-width="2.5"/></svg>
-  <div class="pill">話す　チャット　もっと</div>
+  <div class="pill" role="img" aria-label="話す・チャット・もっと"><span class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8.5 21h7"/></svg></span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></svg></span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.1 5.1L10.3 2.1L13.7 2.1L13.9 5.1L15.5 5.7L17.8 3.8L20.2 6.2L18.3 8.5L18.9 10.1L21.9 10.3L21.9 13.7L18.9 13.9L18.3 15.5L20.2 17.8L17.8 20.2L15.5 18.3L13.9 18.9L13.7 21.9L10.3 21.9L10.1 18.9L8.5 18.3L6.2 20.2L3.8 17.8L5.7 15.5L5.1 13.9L2.1 13.7L2.1 10.3L5.1 10.1L5.7 8.5L3.8 6.2L6.2 3.8L8.5 5.7z"/><circle cx="12" cy="12" r="3"/></svg></span></div>
 </div>
 <div class="row"><div class="seg" data-seg="side"></div><button class="go" id="inst" hidden>アプリとしてインストール</button><span id="instmsg">確認しています…</span></div>
+<p id="viewonly" hidden>いまは紹介だけを見られる状態です。作業を頼む画面は、使える人がClaudeにログインして開いたときに出ます。</p>
 <div class="cols">
 <section><h2>頼み方</h2><p>バーか Alt+Shift+C（声は Alt+Shift+V）で開き、「メモ帳を開いて買い物リストを書いて」のように頼みます。</p></section>
 <section><h2>勝手にやらないこと</h2><p>送信・購入・削除などの前には必ず確認します。パスワード欄には入力しません。Alt+Shift+X ですぐ止まります。</p></section>
 <section><h2>知っておいてほしいこと</h2><p>作業中は担当範囲の画面がClaudeに送られ、Claudeの利用枠を使います。個人情報が映る窓は閉じておいてください。</p></section>
-<section><h2>スマホやほかのパソコンでは</h2><p>インストールしなくても、下の欄からクラウドに頼めます。パソコン側で「アプリ画面リモート」をオンにすると、自分のパソコンにも頼めます。</p></section>
+<section><h2>スマホやほかのパソコンでは</h2><p>持ち主がClaudeにログインして開くと、インストールしなくても、下の欄からクラウドに頼めます。パソコン側で「アプリ画面リモート」をオンにすると、自分のパソコンにも頼めます。</p></section>
+<section><h2>使うのに必要なもの</h2><p>Windowsのパソコン、Claudeデスクトップアプリ、Claudeのアカウントが必要です。リンクを受け取っただけの人は、この紹介を読むことだけができる場合があります。</p></section>
+<section><h2>データの行き先</h2><p>Googleでログインすると、設定・会話・作った機能は、このアプリを作った人のFirebase（Googleのクラウド）に、アカウントごとに分けて保存されます。作った人は、管理画面から中身を見ることができます。鍵は、あなたのあいことばで暗号化してから保存します。</p></section>
+<section><h2>ご注意</h2><p>個人が作ったアプリで、AnthropicやGoogleの公式のものではありません。AIはまちがえることがあるので、大事な作業は結果を確かめてください。</p></section>
 </div>
 </main>
 
@@ -91,7 +95,7 @@ html.mini #body{display:none}#body{flex:1;display:flex;flex-direction:column;min
 #wave i{width:4px;height:6px;border-radius:3px;background:var(--c);animation:wv 1.3s ease-in-out infinite;animation-delay:calc(var(--i)*-.11s)}#wave.hot i{animation-duration:.5s;--h:5}@keyframes wv{50%{transform:scaleY(var(--h,1.8))}}
 html.voicing #voice{display:flex}html.voicing #foot .r,html.voicing #favs,html.voicing #chips,html.voicing #log,html.voicing .sidebox,html.voicing #now,html.voicing #sug{display:none}
 #pins{display:none;gap:4px}html.barm.mini:not(.busy) #pins{display:flex}.bar button{white-space:nowrap}html.barm.mini.busy #chat{display:none}#menutop{position:sticky;top:0;background:var(--bg);padding:8px 0 6px;z-index:1}#menutop button{min-height:38px;font-size:14px}#menumsg{display:block;font-size:14px;font-weight:700;color:var(--ct)}#menumsg:empty{display:none}html.barm .bar #close,html.barm .bar #quit{padding:0 10px}#close{font-size:13px}html.mini #close{display:none}
-#tabs{display:flex;gap:2px;padding:4px 10px 0;flex:none;border-bottom:1px solid var(--line)}#tabs button{border:0;background:none;border-radius:8px 8px 0 0;min-height:38px;padding:0 12px;font-size:14px;white-space:nowrap}#tabs button[aria-pressed=true]{box-shadow:inset 0 -3px 0 var(--c);color:var(--ct)}#tabs #gear{margin-left:auto}html.mini #tabs,html.voicing #tabs{display:none}
+#tabs{display:flex;gap:2px;padding:4px 10px 0;flex:none;border-bottom:1px solid var(--line)}#tabs button{border:0;background:none;border-radius:8px 8px 0 0;min-height:38px;padding:0 12px;font-size:14px;white-space:nowrap}#tabs button[aria-pressed=true]{box-shadow:inset 0 -3px 0 var(--c);color:var(--ct)}#tabs #gear{margin-left:auto}#tabs svg{width:17px;height:17px;vertical-align:-3px;margin-right:5px;pointer-events:none}html.mini #tabs,html.voicing #tabs{display:none}
 #flow,#dev{padding:8px 14px 14px;overflow-y:auto;flex:1}#flow h3,#dev h3{font-size:16px;margin:12px 0 4px}#flows,.row2{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}#flows button,.row2 button{min-height:38px;font-size:14px;padding:0 12px}#flows .on{border:2px solid var(--c)}
 #flow input,#flow textarea,#dev input,#dev textarea,#set .tx{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:inherit;font:inherit;font-size:15px;padding:8px 10px;min-height:42px}#flow textarea,#dev textarea{resize:vertical}#edtext{font-family:Consolas,"BIZ UDGothic",monospace;min-height:220px}
 .flow{display:flex;flex-direction:column;align-items:stretch}.flow .plus{align-self:center;min-height:30px;width:44px;padding:0;border-radius:99px;margin:2px 0;font-size:15px}.flow .plus::before,.flow .plus::after{content:none}.blk{border:1px solid var(--line);border-left:5px solid #2456c7;border-radius:12px;padding:8px 10px;background:var(--bg);display:grid;gap:6px}.blk.box{border-left-color:var(--c);background:var(--soft)}.blk .blk{background:var(--bg)}
@@ -125,7 +129,7 @@ html.barm #body{overflow:hidden}html.barm #menu,html.barm #set,html.barm #flow,h
 </style>
 <div class="bar"><span class="grip" aria-hidden="true">⋮⋮</span><button class="go ic" id="mic" aria-label="話す" title="話す"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8.5 21h7"/></svg></button><button class="ic" id="chat" aria-label="チャット" title="チャット"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></svg></button><span id="pins"></span><span id="stat"></span><button id="stop" hidden>止める</button><button id="sharing" hidden>画面を共有中 ✕</button><button id="newver" hidden></button><button class="ic" id="more" aria-label="もっと" title="もっと"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.1 5.1L10.3 2.1L13.7 2.1L13.9 5.1L15.5 5.7L17.8 3.8L20.2 6.2L18.3 8.5L18.9 10.1L21.9 10.3L21.9 13.7L18.9 13.9L18.3 15.5L20.2 17.8L17.8 20.2L15.5 18.3L13.9 18.9L13.7 21.9L10.3 21.9L10.1 18.9L8.5 18.3L6.2 20.2L3.8 17.8L5.7 15.5L5.1 13.9L2.1 13.7L2.1 10.3L5.1 10.1L5.7 8.5L3.8 6.2L6.2 3.8L8.5 5.7z"/><circle cx="12" cy="12" r="3"/></svg></button><button id="close" aria-label="小さくする" title="小さくする">▲</button><button id="quit" aria-label="アプリを閉じる" title="アプリを閉じる">✕</button></div>
 <div id="body">
-  <div id="tabs"><button id="t-main">チャット</button><button id="t-menu">もっと</button><button id="t-flow">つくる</button><button id="t-conn">つなぐ</button><button id="t-dev">Version</button><button id="gear">設定</button></div>
+  <div id="tabs"><button id="t-main"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></svg><span>チャット</span></button><button id="t-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.1 5.1L10.3 2.1L13.7 2.1L13.9 5.1L15.5 5.7L17.8 3.8L20.2 6.2L18.3 8.5L18.9 10.1L21.9 10.3L21.9 13.7L18.9 13.9L18.3 15.5L20.2 17.8L17.8 20.2L15.5 18.3L13.9 18.9L13.7 21.9L10.3 21.9L10.1 18.9L8.5 18.3L6.2 20.2L3.8 17.8L5.7 15.5L5.1 13.9L2.1 13.7L2.1 10.3L5.1 10.1L5.7 8.5L3.8 6.2L6.2 3.8L8.5 5.7z"/><circle cx="12" cy="12" r="3"/></svg><span>もっと</span></button><button id="t-flow">つくる</button><button id="t-conn">つなぐ</button><button id="t-dev">Version</button><button id="gear">設定</button></div>
   <div id="hello" hidden><h2>はじめる準備</h2><p>このボタンが動くには、画面を見る・アプリを操作する許可が必要です。次に出るClaudeの確認画面を読んで、よければ許可してください。</p><p>最初の1回だけ、操作用の小さな部品をこのパソコンの中で組み立てます。</p><button class="go" id="start">準備をはじめる</button><p id="hmsg"></p></div>
   <div id="main" hidden style="display:contents">
     <div id="voice"><button id="vno" aria-label="やめる" title="やめる">✕</button><div id="wave" aria-hidden="true"></div><button id="vyes" class="go" aria-label="まかせる" title="まかせる">✓</button></div>
@@ -770,11 +774,18 @@ html.barm #body{overflow:hidden}html.barm #menu,html.barm #set,html.barm #flow,h
 "鍵（GitHub・他のAI・コネクター・マイクラ）は、暗号化してクラウドに置きます。初めに、あいことばを決めてください。": ["Keys (GitHub, other AIs, connectors, Minecraft) are encrypted and kept in the cloud. Choose a passphrase first.","Las claves (GitHub, otras IA, conectores, Minecraft) se cifran y se guardan en la nube. Elige primero una frase."],
 "前の鍵が、このパソコンに残っています。あいことばを決めると、暗号化してクラウドに移し、ここからは消します。": ["Old keys are still on this computer. Choose a passphrase to encrypt them, move them to the cloud and remove them from here.","Aún quedan claves en este equipo. Elige una frase para cifrarlas, moverlas a la nube y borrarlas de aquí."],
 "決めて、クラウドに置く": ["Set it and use the cloud","Definir y usar la nube"],
-"Googleへログインすると、クラウドの設定や機能を読みこみます。アプリを開くたびに、1回ログインします。": ["Sign in with Google to load your settings and features from the cloud. You sign in once each time you open the app.","Inicia sesión con Google para cargar tus ajustes y funciones. Se pide una vez cada vez que abres la app."]}</script>
+"Googleへログインすると、クラウドの設定や機能を読みこみます。アプリを開くたびに、1回ログインします。": ["Sign in with Google to load your settings and features from the cloud. You sign in once each time you open the app.","Inicia sesión con Google para cargar tus ajustes y funciones. Se pide una vez cada vez que abres la app."],
+"使うのに必要なもの": ["What you need","Qué necesitas"],
+"Windowsのパソコン、Claudeデスクトップアプリ、Claudeのアカウントが必要です。リンクを受け取っただけの人は、この紹介を読むことだけができる場合があります。": ["You need a Windows PC, the Claude desktop app and a Claude account. People who only have the link may be able to read this introduction and nothing more.","Necesitas un PC con Windows, la app de escritorio de Claude y una cuenta de Claude. Quien solo tenga el enlace quizá solo pueda leer esta presentación."],
+"データの行き先": ["Where your data goes","Adónde van tus datos"],
+"Googleでログインすると、設定・会話・作った機能は、このアプリを作った人のFirebase（Googleのクラウド）に、アカウントごとに分けて保存されます。作った人は、管理画面から中身を見ることができます。鍵は、あなたのあいことばで暗号化してから保存します。": ["When you sign in with Google, your settings, chats and features are stored per account in the app maker's Firebase (Google's cloud). The maker can see them in the admin console. Keys are encrypted with your passphrase before they are stored.","Al iniciar sesión con Google, tus ajustes, chats y funciones se guardan por cuenta en el Firebase (la nube de Google) del creador de la app. El creador puede verlos en la consola. Las claves se cifran con tu frase secreta antes de guardarse."],
+"ご注意": ["Please note","Aviso"],
+"個人が作ったアプリで、AnthropicやGoogleの公式のものではありません。AIはまちがえることがあるので、大事な作業は結果を確かめてください。": ["This app was made by an individual and is not an official Anthropic or Google product. AI can make mistakes, so check the results of important work.","Esta app la hizo una persona y no es un producto oficial de Anthropic ni de Google. La IA puede equivocarse: revisa los trabajos importantes."],
+"いまは紹介だけを見られる状態です。作業を頼む画面は、使える人がClaudeにログインして開いたときに出ます。": ["You are seeing the introduction only. The screen for giving tasks appears when someone with access opens this page signed in to Claude.","Ahora solo ves la presentación. La pantalla para pedir tareas aparece cuando alguien con acceso abre la página con su cuenta de Claude."]}</script>
 <script type="module">
 const $=i=>document.getElementById(i), sleep=ms=>new Promise(r=>setTimeout(r,ms)), root=document.documentElement;
 const VNAME=v=>'Version 1.'+v;
-const APP=16; // 番号。画面では Version 1.7 のように見せる。GitHubの version.json の v と同じにする
+const APP=17; // 番号。画面では Version 1.7 のように見せる。GitHubの version.json の v と同じにする
 const SUM='0000000000000000000000000000000000000000000000000000000000000000'; // もとのプログラムが変わっていないかを確かめる印
 const FB0={apiKey:'AIzaSyCs6U0DG1rdKtAUJ8x6ee8oq5U0yaFTrrk',authDomain:'omakase-button.firebaseapp.com',projectId:'omakase-button',appId:'1:692518960819:web:417037aff9faddefba3ac6'}; // おまかせボタン専用のFirebaseの公開用の設定。入れておくと、使う人は準備なしでログインできる
 let FB=FB0;
@@ -1864,7 +1875,7 @@ async function services(){
   const u=n=>within(window.claude.use(n),12000).catch(()=>null);
   const[d,us,m]=await Promise.all([u('db'),u('user'),u('mcp')]);mcp=m;db=d;uid=us?await us.id().catch(()=>''):'';if(!uid)db=null}
 async function webApp(){ // インストールしていない所では、クラウドに頼む画面だけ出す
-  await services();if(!mcp&&!db)return;web=true;cfg.where='cloud';
+  await services();if(!mcp&&!db){$('viewonly').hidden=false;return}web=true;cfg.where='cloud';
   $('app').className='web';$('app').hidden=false;try{take(await openCloud())}catch{}
   showCfg();view('main');$('towrap').hidden=!db;$('fav').hidden=true;say('クラウドのClaudeに頼めます。ここで頼んだ作業は、パソコンの画面を使いません。')}
 async function boot(){
