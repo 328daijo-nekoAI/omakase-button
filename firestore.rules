@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function me() { return request.auth != null && request.auth.token.email_verified == true; }
+    function owner() { return me() && request.auth.token.email == '持ち主のアカウント'; }
+    // 1人に1つのデータ。本人だけが読み書きできる
+    match /omakase/{uid} {
+      allow read, delete: if me() && request.auth.uid == uid;
+      allow create, update: if me() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['json', 't']) && request.resource.data.json is string;
+    }
+    // 制限のオン・オフと、使ってよいアカウント。変えられるのは持ち主だけ
+    match /omakase_config/gate { allow read: if me(); allow write: if owner(); }
+    match /omakase_config/owner { allow read, write: if owner(); }
+    match /omakase_allow/{email} {
+      allow get: if me() && request.auth.token.email == email;
+      allow read, write: if owner();
+    }
+  }
+}

@@ -1,10 +1,17 @@
 """src/ から versions/vN.html と version.json を作る。使い方: python build.py "変更点1" "変更点2" """
-import hashlib, json, re, sys
-src = open("src/src.html", encoding="utf-8").read()
-html = src.replace("/*HELPER*/", open("src/helper.cs", encoding="utf-8").read())
+import glob, hashlib, json, os, re, sys
+rd = lambda p: open(p, encoding="utf-8").read()
+src = rd("src/src.html")
+html = (src.replace("/*HELPER*/", rd("src/helper.cs")).replace("/*CLI*/", rd("src/cli.cs")).replace("/*STATUS*/", rd("src/status.cs"))
+        .replace("/*VIEWER*/", rd("src/viewer.html").replace("</script", "<\\/script")))
 v = int(re.search(r"const APP=(\d+);", src).group(1))
+zero = "const SUM='" + "0" * 64 + "';"
+assert html.count(zero) == 1
+html = html.replace(zero, "const SUM='" + hashlib.sha256(html.encode("utf-8")).hexdigest() + "';")
 data = html.encode("utf-8")
+for old in glob.glob("versions/v*.html"):  # 最新だけ置く
+    os.remove(old)
 open(f"versions/v{v}.html", "wb").write(data)
-json.dump({"v": v, "sha256": hashlib.sha256(data).hexdigest(), "notes": sys.argv[1:]},
+json.dump({"v": v, "name": f"Version 1.{v}", "sha256": hashlib.sha256(data).hexdigest(), "notes": sys.argv[1:]},
           open("version.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
-print("version", v)
+print("version", v, len(data))
