@@ -258,13 +258,20 @@ static class Program {
     res["was"] = was && n > 0; res["count"] = n;
   }
   static void Quit(string how, Dictionary<string, object> res) {
-    int n = 0;
+    if (how == "end") { End(res); return; } int n = 0;
     N.EnumWindows(delegate(IntPtr h, IntPtr x) {
-      if (!Title(h).StartsWith("おまかせボタン", StringComparison.Ordinal)) return true;
-      string p = Proc(h).ToLowerInvariant();
-      if (p == "explorer" || p == "chrome" || p == "msedge" || p == "firefox" || p == "brave" || p.Length == 0) return true;
-      if (!N.IsWindowVisible(h) && p.IndexOf("claude", StringComparison.Ordinal) < 0) return true;
-      if (how == "sys") N.PostMessage(h, 0x112, new IntPtr(0xF060), IntPtr.Zero); else N.PostMessage(h, 0x10, IntPtr.Zero, IntPtr.Zero); n++; return true; }, IntPtr.Zero);
+      if (!Mine(h)) return true;
+      if (how == "hide") { if (!N.IsWindowVisible(h)) return true; N.ShowWindow(h, 0); }
+      else if (how == "sys") N.PostMessage(h, 0x112, new IntPtr(0xF060), IntPtr.Zero); else N.PostMessage(h, 0x10, IntPtr.Zero, IntPtr.Zero);
+      n++; return true; }, IntPtr.Zero);
+    res["count"] = n;
+  }
+  static bool Noise(string t) { return t.Length == 0 || t == "Default IME" || t == "MSCTFIME UI" || t == "CiceroUIWndFrame" || t == "DDE Server Window" || t == "Hidden Window" || t.StartsWith("GDI+", StringComparison.Ordinal); }
+  static void End(Dictionary<string, object> res) { // 頼んでも終わらない時だけ。この窓だけの部品で、Claude本体が別に動いていると分かる時に限って終わらせる
+    HashSet<uint> mine = new HashSet<uint>(), other = new HashSet<uint>(), main = new HashSet<uint>();
+    N.EnumWindows(delegate(IntPtr h, IntPtr x) { uint p; N.GetWindowThreadProcessId(h, out p); string t = Title(h);
+      if (Mine(h)) mine.Add(p); else if (!Noise(t)) { other.Add(p); if (t.StartsWith("Claude", StringComparison.Ordinal) && Proc(h).ToLowerInvariant().StartsWith("claude", StringComparison.Ordinal)) main.Add(p); } return true; }, IntPtr.Zero);
+    int n = 0; foreach (uint p in mine) if (main.Count > 0 && !main.Contains(p) && !other.Contains(p)) try { Process.GetProcessById((int)p).Kill(); n++; } catch { }
     res["count"] = n;
   }
   // ---- 画面リモート用 ----
