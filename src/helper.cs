@@ -178,7 +178,7 @@ static class Program {
       case "chrome": Chrome(res); break;
       case "seal": res["data"] = Convert.ToBase64String(System.Security.Cryptography.ProtectedData.Protect(Encoding.UTF8.GetBytes(S(m, "text")), Salt, System.Security.Cryptography.DataProtectionScope.CurrentUser)); break;
       case "unseal": res["text"] = Encoding.UTF8.GetString(System.Security.Cryptography.ProtectedData.Unprotect(Convert.FromBase64String(S(m, "data")), Salt, System.Security.Cryptography.DataProtectionScope.CurrentUser)); break;
-      case "quit": Quit(res); break;
+      case "quit": Quit(S(m, "how"), res); break;
       case "claude": Process.Start("claude://claude.ai/new?q=" + Uri.EscapeDataString(S(m, "q"))); break;
       case "clip": res["text"] = Clip(); break;
       case "shot": Shot(S(m, "display"), res); break;
@@ -245,13 +245,14 @@ static class Program {
     WaitNew(before, prev, res);
   }
   // このアプリ自身の窓だけを閉じる
-  static void Quit(Dictionary<string, object> res) {
+  static void Quit(string how, Dictionary<string, object> res) {
     int n = 0;
     N.EnumWindows(delegate(IntPtr h, IntPtr x) {
-      if (!N.IsWindowVisible(h) || Title(h) != "おまかせボタン") return true;
+      if (!Title(h).StartsWith("おまかせボタン", StringComparison.Ordinal)) return true;
       string p = Proc(h).ToLowerInvariant();
       if (p == "explorer" || p == "chrome" || p == "msedge" || p == "firefox" || p == "brave" || p.Length == 0) return true;
-      N.PostMessage(h, 0x10, IntPtr.Zero, IntPtr.Zero); n++; return true; }, IntPtr.Zero);
+      if (!N.IsWindowVisible(h) && p.IndexOf("claude", StringComparison.Ordinal) < 0) return true;
+      if (how == "sys") N.PostMessage(h, 0x112, new IntPtr(0xF060), IntPtr.Zero); else N.PostMessage(h, 0x10, IntPtr.Zero, IntPtr.Zero); n++; return true; }, IntPtr.Zero);
     res["count"] = n;
   }
   // ---- 画面リモート用 ----
