@@ -58,7 +58,7 @@ button.go{background:var(--c);border-color:var(--c);color:#fff}
 <section><h2>勝手にやらないこと</h2><p>送信・購入・削除などの前には必ず確認します。パスワード欄には入力しません。Alt+Shift+X ですぐ止まります。</p></section>
 <section><h2>知っておいてほしいこと</h2><p>作業中は担当範囲の画面がClaudeに送られ、Claudeの利用枠を使います。個人情報が映る窓は閉じておいてください。</p></section>
 <section><h2>スマホやほかのパソコンでは</h2><p>持ち主がClaudeにログインして開くと、インストールしなくても、下の欄からクラウドに頼めます。パソコン側で「アプリ画面リモート」をオンにすると、自分のパソコンにも頼めます。</p></section>
-<section><h2>使うのに必要なもの</h2><p>Windowsのパソコン、Claudeデスクトップアプリ、Claudeのアカウントが必要です。リンクを受け取っただけの人は、この紹介を読むことだけができる場合があります。</p></section>
+<section><h2>使うのに必要なもの</h2><p>Windowsのパソコン、Claudeデスクトップアプリ、Claudeのアカウントが必要です。Claudeの決まりで、パソコンを操作する許可は、ふつう作った人と同じ組織の中でだけ出せます。ほかの人は、この紹介を読むことができます。</p></section>
 <section><h2>データの行き先</h2><p>Googleでログインすると、設定・会話・作った機能は、このアプリを作った人のFirebase（Googleのクラウド）に、アカウントごとに分けて保存されます。作った人は、管理画面から中身を見ることができます。鍵は、あなたのあいことばで暗号化してから保存します。</p></section>
 <section><h2>ご注意</h2><p>個人が作ったアプリで、AnthropicやGoogleの公式のものではありません。AIはまちがえることがあるので、大事な作業は結果を確かめてください。</p></section>
 </div>
@@ -74,7 +74,7 @@ html.mini.float #app{border-radius:32px}
 .bar{display:flex;align-items:center;gap:6px;padding:6px 8px;app-region:drag;-webkit-app-region:drag;flex:none}
 .bar button{app-region:no-drag;-webkit-app-region:no-drag;padding:0 13px;min-height:44px}.bar .grip{padding:0 6px;color:var(--sub);letter-spacing:-2px}
 #stat{flex:1;font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
-html.mini #body{display:none}#body{flex:1;display:flex;flex-direction:column;min-height:0}
+html.wait #mic,html.wait #chat,html.wait #more,html.wait #close,html.wait #quit,html.wait #pins{display:none!important}html.mini #body{display:none}#body{flex:1;display:flex;flex-direction:column;min-height:0}
 #log{flex:1;overflow-y:auto;padding:8px 14px;display:flex;flex-direction:column;gap:8px}
 #log div{padding:8px 12px;border-radius:14px;background:var(--soft);white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;max-width:92%}
 #log .u{align-self:flex-end;background:#2456c7;color:#fff}#log .s{background:none;color:var(--sub);padding:0 4px;font-size:13.5px}#log .e{border:1px solid var(--ct);color:var(--ct);background:none}
@@ -123,14 +123,14 @@ html.barm.studio:not(.mini) #app{width:920px}html.barm.studio:not(.mini) #flow{m
 html.barm .bar{background:#17191f;color:#fff;padding:5px 7px;gap:4px;border-radius:24px;justify-content:center}html.barm.mini .bar{border-radius:99px}
 html.barm .bar button{min-height:36px;border:0;background:transparent;border-radius:99px;font-size:14px;padding:0 14px;white-space:nowrap}html.barm .bar button:hover{background:#343843}html.barm .bar button.go{background:var(--c)}
 html.barm .bar .grip{color:#8d919d}html.barm #stat{flex:0 1 auto;max-width:300px;padding:0 6px}html.barm #stat:empty{display:none}html.barm:not(.mini) #stat{flex:1}
-html.barm .sidebox .seg{display:none}html.barm #log{max-height:240px;flex:none}html.barm #log:not(:has(*)){display:none}html.barm #foot{border-top:0;padding-top:8px}html.barm #favs{display:none}html.barm #body,html.barm #menu,html.barm #set{min-height:0}
+html.barm .sidebox .seg{display:none}html.barm .sidebox .seg[data-seg=display]:not([hidden]){display:flex}html.barm #log{max-height:240px;flex:none}html.barm #log:not(:has(*)){display:none}html.barm #foot{border-top:0;padding-top:8px}html.barm #favs{display:none}html.barm #body,html.barm #menu,html.barm #set{min-height:0}
 html.barm #body{overflow:hidden}html.barm #menu,html.barm #set,html.barm #flow,html.barm #dev{max-height:430px}
 #hello{padding:16px 20px;overflow-y:auto}#hello h2{margin:4px 0 8px;font-size:22px}
 </style>
 <div class="bar"><span class="grip" aria-hidden="true">⋮⋮</span><button class="go ic" id="mic" aria-label="話す" title="話す"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8.5 21h7"/></svg></button><button class="ic" id="chat" aria-label="チャット" title="チャット"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></svg></button><span id="pins"></span><span id="stat"></span><button id="stop" hidden>止める</button><button id="sharing" hidden>画面を共有中 ✕</button><button id="newver" hidden></button><button class="ic" id="more" aria-label="もっと" title="もっと"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.1 5.1L10.3 2.1L13.7 2.1L13.9 5.1L15.5 5.7L17.8 3.8L20.2 6.2L18.3 8.5L18.9 10.1L21.9 10.3L21.9 13.7L18.9 13.9L18.3 15.5L20.2 17.8L17.8 20.2L15.5 18.3L13.9 18.9L13.7 21.9L10.3 21.9L10.1 18.9L8.5 18.3L6.2 20.2L3.8 17.8L5.7 15.5L5.1 13.9L2.1 13.7L2.1 10.3L5.1 10.1L5.7 8.5L3.8 6.2L6.2 3.8L8.5 5.7z"/><circle cx="12" cy="12" r="3"/></svg></button><button id="close" aria-label="小さくする" title="小さくする">▲</button><button id="quit" aria-label="アプリを閉じる" title="アプリを閉じる">✕</button></div>
 <div id="body">
   <div id="tabs"><button id="t-main"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></svg><span>チャット</span></button><button id="t-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.1 5.1L10.3 2.1L13.7 2.1L13.9 5.1L15.5 5.7L17.8 3.8L20.2 6.2L18.3 8.5L18.9 10.1L21.9 10.3L21.9 13.7L18.9 13.9L18.3 15.5L20.2 17.8L17.8 20.2L15.5 18.3L13.9 18.9L13.7 21.9L10.3 21.9L10.1 18.9L8.5 18.3L6.2 20.2L3.8 17.8L5.7 15.5L5.1 13.9L2.1 13.7L2.1 10.3L5.1 10.1L5.7 8.5L3.8 6.2L6.2 3.8L8.5 5.7z"/><circle cx="12" cy="12" r="3"/></svg><span>もっと</span></button><button id="t-flow">つくる</button><button id="t-conn">つなぐ</button><button id="t-dev">Version</button><button id="gear">設定</button></div>
-  <div id="hello" hidden><h2>はじめる準備</h2><p>このボタンが動くには、画面を見る・アプリを操作する許可が必要です。次に出るClaudeの確認画面を読んで、よければ許可してください。</p><p>最初の1回だけ、操作用の小さな部品をこのパソコンの中で組み立てます。</p><button class="go" id="start">準備をはじめる</button><p id="hmsg"></p></div>
+  <div id="hello" hidden><h2>はじめる準備</h2><p>このボタンが動くには、画面を見る・アプリを操作する許可が必要です。次に出るClaudeの確認画面を読んで、よければ許可してください。</p><p>最初の1回だけ、操作用の小さな部品をこのパソコンの中で組み立てます。</p><p>Claudeの決まりで、新しいVersionになるたびに、もう一度この許可がいります。</p><button class="go" id="start">準備をはじめる</button><p id="hmsg"></p></div>
   <div id="main" hidden style="display:contents">
     <div id="voice"><button id="vno" aria-label="やめる" title="やめる">✕</button><div id="wave" aria-hidden="true"></div><button id="vyes" class="go" aria-label="まかせる" title="まかせる">✓</button></div>
     <div class="sidebox"><div class="seg pc" data-seg="where"></div><div class="seg pc" data-seg="display" hidden></div><div class="seg pc" data-seg="side"></div><div id="when" hidden><label for="at">始める時刻（空ならすぐ）</label><input type="datetime-local" id="at"></div></div>
@@ -144,7 +144,7 @@ html.barm #body{overflow:hidden}html.barm #menu,html.barm #set,html.barm #flow,h
   <div id="menu" hidden>
     <div id="menutop"><button id="pinmode">バーに出すものを選ぶ</button><small id="menumsg" role="status"></small></div>
     <h3>表示</h3><div class="seg" data-seg="style"></div>
-    <h3>作業する場所</h3><div class="seg" data-seg="where"></div><div class="seg" data-seg="display" hidden></div><div class="seg" data-seg="side"></div>
+    <h3>作業する場所</h3><div class="seg" data-seg="where"></div><div class="seg" data-seg="display" hidden></div><div class="seg" data-seg="side"></div><small id="dispnote" style="color:var(--sub);font-size:13.5px"></small>
     <div id="tools"></div>
   </div>
   <div id="flow" hidden><div id="studio">
@@ -776,16 +776,33 @@ html.barm #body{overflow:hidden}html.barm #menu,html.barm #set,html.barm #flow,h
 "決めて、クラウドに置く": ["Set it and use the cloud","Definir y usar la nube"],
 "Googleへログインすると、クラウドの設定や機能を読みこみます。アプリを開くたびに、1回ログインします。": ["Sign in with Google to load your settings and features from the cloud. You sign in once each time you open the app.","Inicia sesión con Google para cargar tus ajustes y funciones. Se pide una vez cada vez que abres la app."],
 "使うのに必要なもの": ["What you need","Qué necesitas"],
-"Windowsのパソコン、Claudeデスクトップアプリ、Claudeのアカウントが必要です。リンクを受け取っただけの人は、この紹介を読むことだけができる場合があります。": ["You need a Windows PC, the Claude desktop app and a Claude account. People who only have the link may be able to read this introduction and nothing more.","Necesitas un PC con Windows, la app de escritorio de Claude y una cuenta de Claude. Quien solo tenga el enlace quizá solo pueda leer esta presentación."],
+"Windowsのパソコン、Claudeデスクトップアプリ、Claudeのアカウントが必要です。Claudeの決まりで、パソコンを操作する許可は、ふつう作った人と同じ組織の中でだけ出せます。ほかの人は、この紹介を読むことができます。": ["You need a Windows PC, the Claude desktop app and a Claude account. Under Claude's rules, permission to operate the PC can usually be given only within the maker's own organization. Others can read this introduction.","Necesitas un PC con Windows, la app de escritorio de Claude y una cuenta de Claude. Según las normas de Claude, el permiso para manejar el PC normalmente solo se puede dar dentro de la organización del creador. Los demás pueden leer esta presentación."],
 "データの行き先": ["Where your data goes","Adónde van tus datos"],
 "Googleでログインすると、設定・会話・作った機能は、このアプリを作った人のFirebase（Googleのクラウド）に、アカウントごとに分けて保存されます。作った人は、管理画面から中身を見ることができます。鍵は、あなたのあいことばで暗号化してから保存します。": ["When you sign in with Google, your settings, chats and features are stored per account in the app maker's Firebase (Google's cloud). The maker can see them in the admin console. Keys are encrypted with your passphrase before they are stored.","Al iniciar sesión con Google, tus ajustes, chats y funciones se guardan por cuenta en el Firebase (la nube de Google) del creador de la app. El creador puede verlos en la consola. Las claves se cifran con tu frase secreta antes de guardarse."],
 "ご注意": ["Please note","Aviso"],
 "個人が作ったアプリで、AnthropicやGoogleの公式のものではありません。AIはまちがえることがあるので、大事な作業は結果を確かめてください。": ["This app was made by an individual and is not an official Anthropic or Google product. AI can make mistakes, so check the results of important work.","Esta app la hizo una persona y no es un producto oficial de Anthropic ni de Google. La IA puede equivocarse: revisa los trabajos importantes."],
-"いまは紹介だけを見られる状態です。作業を頼む画面は、使える人がClaudeにログインして開いたときに出ます。": ["You are seeing the introduction only. The screen for giving tasks appears when someone with access opens this page signed in to Claude.","Ahora solo ves la presentación. La pantalla para pedir tareas aparece cuando alguien con acceso abre la página con su cuenta de Claude."]}</script>
+"いまは紹介だけを見られる状態です。作業を頼む画面は、使える人がClaudeにログインして開いたときに出ます。": ["You are seeing the introduction only. The screen for giving tasks appears when someone with access opens this page signed in to Claude.","Ahora solo ves la presentación. La pantalla para pedir tareas aparece cuando alguien con acceso abre la página con su cuenta de Claude."],
+"Claudeの決まりで、新しいVersionになるたびに、もう一度この許可がいります。": ["Claude asks for this permission again each time a new version is installed.","Claude vuelve a pedir este permiso con cada versión nueva."],
+"許可を待っています": ["Waiting for permission","Esperando el permiso"],
+"アプリの状態を確かめています…": ["Checking the app…","Comprobando la app…"],
+"いまは許可を確かめられません。少し待ってから、もう一度押してください。": ["The permission can't be checked right now. Wait a moment and press again.","Ahora no se puede comprobar el permiso. Espera un momento y vuelve a pulsar."],
+"許可が外れたため、止まりました。「準備をはじめる」を押して、もう一度許可してください。": ["The app stopped because the permission was removed. Press the button and allow it again.","La app se detuvo porque se quitó el permiso. Pulsa el botón y permítelo otra vez."],
+"許可が外れています。もう一度許可してください。": ["The permission is missing. Please allow it again.","Falta el permiso. Permítelo otra vez."],
+"いつも一番上に出すための許可がありません。「許可の設定を開く」から、オンにしてください。": ["The app has no permission to stay on top. Turn it on in the permission settings.","La app no tiene permiso para quedarse encima. Actívalo en los permisos."],
+"左の画面": ["Left screen","Pantalla izquierda"],
+"真ん中の画面": ["Middle screen","Pantalla central"],
+"右の画面": ["Right screen","Pantalla derecha"],
+"左の画面（メイン）": ["Left screen (main)","Pantalla izquierda (principal)"],
+"真ん中の画面（メイン）": ["Middle screen (main)","Pantalla central (principal)"],
+"右の画面（メイン）": ["Right screen (main)","Pantalla derecha (principal)"],
+"「クラウドで」は画面を使わないので、画面の選択は出ません。": ["The cloud doesn't use your screen, so there is no screen to choose.","La nube no usa tu pantalla, así que no hay pantalla que elegir."],
+"見つかった画面は1つです。2つ目をつないだら、「もっと」を開き直してください。": ["One screen was found. If you connect another, open this page again.","Se encontró una pantalla. Si conectas otra, vuelve a abrir esta página."],
+"つながっている画面を調べられませんでした。「もっと」を開き直してください。": ["The connected screens couldn't be checked. Open this page again.","No se pudieron comprobar las pantallas. Vuelve a abrir esta página."],
+"ここを使うには、先にGoogleへログインしてください。ログインすると、そのまま開きます。": ["Sign in with Google first. The page opens by itself after you sign in.","Primero inicia sesión con Google. La página se abrirá sola después."]}</script>
 <script type="module">
 const $=i=>document.getElementById(i), sleep=ms=>new Promise(r=>setTimeout(r,ms)), root=document.documentElement;
 const VNAME=v=>'Version 1.'+v;
-const APP=17; // 番号。画面では Version 1.7 のように見せる。GitHubの version.json の v と同じにする
+const APP=18; // 番号。画面では Version 1.7 のように見せる。GitHubの version.json の v と同じにする
 const SUM='0000000000000000000000000000000000000000000000000000000000000000'; // もとのプログラムが変わっていないかを確かめる印
 const FB0={apiKey:'AIzaSyCs6U0DG1rdKtAUJ8x6ee8oq5U0yaFTrrk',authDomain:'omakase-button.firebaseapp.com',projectId:'omakase-button',appId:'1:692518960819:web:417037aff9faddefba3ac6'}; // おまかせボタン専用のFirebaseの公開用の設定。入れておくと、使う人は準備なしでログインできる
 let FB=FB0;
@@ -793,7 +810,7 @@ const HUB='https://raw.githubusercontent.com/328daijo-nekoAI/omakase-button/main
 const DIR='~/AppData/Local/OmakaseButton', WINOPT={frame:false,transparent:true,alwaysOnTop:true,dragHeight:0,hasShadow:false,resizable:false,maximizable:false,fullscreenable:false,width:560,height:700};
 let cfg={ainame:'',aichar:'',myname:'',prof:false,autopub:true,trg:{},vault:'',conns:[],brain:'claude',blocks:[],fx:{id:'',name:''},where:'screen',display:'',side:'right',auto:true,read:false,every:false,real:false,plan:false,max:30,model:'',effort:'',setmode:'close',after:'open',trace:false,bg:false,remote:false,cli:false,autoup:'on',ext:{kind:'groq',model:'',url:''},flows:[],use:null,to:'cloud',style:'bar',barpos:'top',pins:[],recipes:[],lang:'ja',theme:'auto',zoom:'1',corner:'bottom_right',think:'default',rate:'1',eco:true,deny:[],keep:true,favs:['メモ帳を開いて今日のやることリストを書いて','YouTubeを開いて']};
 const DEF=structuredClone(cfg);
-let gate={on:true,owner:false,ok:false},legacy=null,fsOk=false,dirty=false,sT=0,upd='',pcs={},pcId='pc',last9='',again9=false,acct=null,now=null,insAt=null,desk=null,sample=null,H=null,home='',talk=[],running=false,ctl=null,queue=[],mini=false,floating=false,web=false,db=null,uid='',cloudOk=false,mcp=null,handFile='',ctx='',last=null,pinning=false,hold=0,shows=[],idle=0;
+let gate={on:true,owner:false,ok:false},legacy=null,fsOk=false,dirty=false,sT=0,upd='',pcs={},pcId='pc',last9='',again9=false,acct=null,now=null,insAt=null,desk=null,sample=null,H=null,home='',talk=[],running=false,ctl=null,queue=[],mini=false,floating=false,web=false,db=null,uid='',cloudOk=false,mcp=null,handFile='',ctx='',last=null,pinning=false,hold=0,shows=[],showErr=false,started=false,wantView='',idle=0;
 const SIDES=[['left','左半分'],['right','右半分'],['full','全体']];
 
 /* ---- ことば ---- 元の日本語を鍵にして、表示する文字だけを置きかえる。鍵の{0}は、そのまま残す部分 */
@@ -808,10 +825,10 @@ new MutationObserver(l=>{if(uiCol()<0)return;for(const m of l)if(m.type==='chara
 function look(){root.lang=LANG[cfg.lang]?.[0].slice(0,2)||'ja';if(cfg.theme==='auto'){if(root.dataset.mine){delete root.dataset.theme;delete root.dataset.mine}}else{root.dataset.theme=cfg.theme;root.dataset.mine='1'}$('body').style.zoom=cfg.zoom;walk($('app'))}
 
 /* ---- 画面の部品 ---- */
-const SEG={to:()=>[['cloud','クラウドのClaude'],['pc','自分のパソコン']],style:()=>[['bar','上のバー'],['panel','今までの窓']],side:()=>SIDES,where:()=>[['screen','画面の上で'],['back','画面の裏で'],['cloud','クラウドで']],display:()=>shows.map((d,i)=>[d.name,`画面${i+1}${d.main?'（メイン）':''}`])};
+const SEG={to:()=>[['cloud','クラウドのClaude'],['pc','自分のパソコン']],style:()=>[['bar','上のバー'],['panel','今までの窓']],side:()=>SIDES,where:()=>[['screen','画面の上で'],['back','画面の裏で'],['cloud','クラウドで']],display:()=>{const l=[...shows].sort((a,b)=>a.x-b.x),n=new Set(l.map(d=>d.x)).size===l.length?{2:['左の画面','右の画面'],3:['左の画面','真ん中の画面','右の画面']}[l.length]:null;return l.map((d,i)=>[d.name,(n?n[i]:`画面${i+1}`)+(d.main?'（メイン）':'')])}};
 function drawSeg(){document.querySelectorAll('[data-seg]').forEach(s=>{const k=s.dataset.seg;
     s.replaceChildren(...SEG[k]().map(([v,t])=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',cfg[k]===v||(k==='display'&&!cfg.display&&shows.find(d=>d.name===v)?.main)||false);b.onclick=()=>pick(k,v);return b}))});
-  $('desk').dataset.side=cfg.side;const cl=cfg.where==='cloud';document.querySelectorAll('[data-seg=side]').forEach(e=>{if(!e.closest('#land'))e.hidden=cl});document.querySelectorAll('[data-seg=display]').forEach(e=>e.hidden=cl||shows.length<2);$('when').hidden=!cl;drawChips();
+  $('desk').dataset.side=cfg.side;const cl=cfg.where==='cloud';document.querySelectorAll('[data-seg=side]').forEach(e=>{if(!e.closest('#land'))e.hidden=cl});document.querySelectorAll('[data-seg=display]').forEach(e=>e.hidden=cl||shows.length<2);$('dispnote').textContent=cl?'「クラウドで」は画面を使わないので、画面の選択は出ません。':showErr?'つながっている画面を調べられませんでした。「もっと」を開き直してください。':shows.length===1?'見つかった画面は1つです。2つ目をつないだら、「もっと」を開き直してください。':'';$('when').hidden=!cl;drawChips();
   $('storemsg').textContent=acct?(fsOk?`${acct.email} のアカウントに保存しています。このパソコンには残しません。`:ruleMsg||'今は保存できません。ネットのつながりを確かめてください。'):'まだログインしていません。ログインするまで、変えた設定は保存されません。';
   $('wipe').hidden=!db;$('box').placeholder=cl?'クラウドのClaudeに頼みたいことを書く':cfg.ainame?`${cfg.ainame}に頼みたいことを書く`:'頼みたいことを書く（Enterで送信）'}
 async function pick(k,v){if(k==='to'){cfg.to=v;drawSeg();if(v==='pc'){rWatch();rSend('ping')}rDraw();return}
@@ -823,7 +840,7 @@ async function pick(k,v){if(k==='to'){cfg.to=v;drawSeg();if(v==='pc'){rWatch();r
 function say(t,c='a'){const d=document.createElement('div');d.className=c;d.textContent=t;$('log').append(d);while($('log').children.length>200)$('log').firstChild.remove();$('log').scrollTop=1e9;return d}
 function stat(t){$('stat').textContent=t;if(now&&t){now.act=t;drawNow()}}
 const barm=()=>floating&&cfg.style==='bar';
-async function size(m){if(m){root.classList.remove('both')}mini=m;root.classList.toggle('mini',m);if(m)unvoice();
+async function size(m){if(m){root.classList.remove('both')}if(desk?.fs&&!started)m=false;mini=m;root.classList.toggle('mini',m);if(m)unvoice();mark();
   if(barm())return fit();
   if(floating)try{await desk.window.place({pin:cfg.corner,width:m?(running?480:400):$('flow').hidden?420:920,height:m?64:700})}catch{}}
 /* 上のバー：中身の大きさに窓を合わせる。真ん中の位置は動かさない（手で動かしたら、その場所を真ん中にする） */
@@ -839,9 +856,15 @@ async function dress(move){ // 表示の形を切りかえて、決まった位�
   try{const all=await desk.screen.getAllDisplays(),d=all.find(x=>x.bounds.x===0&&x.bounds.y===0)||all[0],a=d.workArea,e=$('app'),w=Math.max(60,Math.ceil(e.offsetWidth)),h=Math.max(30,Math.ceil(e.offsetHeight));
     await desk.window.setBounds({x:Math.round(a.x+a.width/2-w/2),y:cfg.barpos==='bottom'?a.y+a.height-h-10:a.y+8,width:w,height:h})}catch(e){console.error(e)}}
 const VIEWS=['conn','hello','set','menu','flow','dev','remote','game'];
-function view(v){if((v==='flow'||v==='dev')&&!may()){v='conn';$('gmsg').textContent=NOPE}if(v!=='main')unvoice();const both=v==='main'&&cfg.setmode==='stay'&&!$('set').hidden&&!mini;for(const i of VIEWS)$(i).hidden=i!==v&&!(both&&i==='set');root.classList.toggle('both',both);
+function view(v){if(desk?.fs&&!started)v='hello';root.classList.toggle('wait',v==='hello');if(v!=='conn')wantView='';if((v==='flow'||v==='dev')&&!may()){if(!acct)wantView=v;v='conn';$('gmsg').textContent=acct?NOPE:'ここを使うには、先にGoogleへログインしてください。ログインすると、そのまま開きます。'}if(v!=='main')unvoice();const both=v==='main'&&cfg.setmode==='stay'&&!$('set').hidden&&!mini;for(const i of VIEWS)$(i).hidden=i!==v&&!(both&&i==='set');root.classList.toggle('both',both);
   root.classList.toggle('menuing',v!=='main'&&v!=='set'&&v!=='hello');root.classList.toggle('studio',v==='flow');if(v==='set')readLimits();if(v==='conn'){drawConn();if(acct&&!fsOk&&!again9&&!running){again9=true;enter(true).then(()=>{drawConn();drawSeg();$('gmsg').textContent=ruleMsg||'保存したデータを読みこみました。'},e=>{$('gmsg').textContent=e.message}).finally(()=>{again9=false})}}if(v==='remote')drawShare();if(v==='game'){drawMc();if(!$('mcver').value)mcVersions().catch(e=>{$('mcmsg').textContent=e.message})}$('main').style.display=v==='main'?'contents':'none';$('main').hidden=v!=='main';$('tabs').hidden=v==='hello';
-  for(const[id,k]of[['t-main','main'],['t-menu','menu'],['t-flow','flow'],['t-dev','dev'],['t-conn','conn'],['gear','set']])$(id).setAttribute('aria-pressed',v===k);if(v==='menu')drawTools();if(v==='flow')drawFlow()}
+  for(const[id,k]of[['t-main','main'],['t-menu','menu'],['t-flow','flow'],['t-dev','dev'],['t-conn','conn'],['gear','set']])$(id).setAttribute('aria-pressed',v===k);if(v==='menu'){drawTools();loadShows()}if(v==='flow')drawFlow();mark()}
+/* 上のマークは、いま開いている所に色を付ける */
+function mark(){const v=root.classList.contains('voicing')||mini||root.classList.contains('wait')?'mic':$('main').hidden?'more':'chat';for(const k of['mic','chat','more']){$(k).classList.toggle('go',k===v);$(k).setAttribute('aria-pressed',k===v&&!mini)}}
+async function loadShows(){if(!started||running||!desk?.fs)return;try{shows=(await(await hand()).call('displays')).displays;showErr=false;rest()}catch(e){console.error(e);showErr=true}if(started)drawSeg()}
+function gone(){if(!started)return;started=false;root.classList.remove('voicing','mini','both');mini=false;try{H?.kill()}catch{}H=null;view('hello');$('hmsg').textContent='許可が外れたため、止まりました。「準備をはじめる」を押して、もう一度許可してください。'}
+/* 許可が外れたときの英語のエラーを、画面に出さずに準備の画面へ戻す */
+function guard(d){const cv=e=>{if(!/^EPERM/.test(e?.message||'')||!/full-access/.test(e.message))return e;gone();return new Say('許可が外れています。もう一度許可してください。')},no=e=>{throw cv(e)},w=o=>new Proxy({},{get:(_,k)=>typeof o[k]!=='function'?o[k]:(...a)=>{const x=o[k](...a);return x?.then?x.catch(no):x}}),f=w(d.fs),o=w(d.os),cp=w(d.childProcess),sp=(...a)=>{const p=d.childProcess.spawn(...a);return{pid:p.pid,stdout:p.stdout,stderr:p.stderr,stdin:{write:t=>Promise.resolve(p.stdin.write(t)).catch(no),end:()=>Promise.resolve(p.stdin.end()).catch(no)},on:(ev,g)=>p.on(ev,ev==='error'?e=>g(cv(e)):g),kill:z=>p.kill(z)}},c=new Proxy({},{get:(_,k)=>k==='spawn'?sp:cp[k]});return new Proxy({},{get:(_,k)=>k==='fs'?f:k==='childProcess'?c:k==='os'?o:d[k]})}
 function drawFavs(){$('favs').replaceChildren(...cfg.favs.map(f=>{const b=document.createElement('button');b.textContent=f;b.title=f;b.onclick=()=>submit(f);return b}),...(web?cfg.flows.map(f=>el('button',{textContent:f.name.slice(1),title:f.title,onclick:()=>submit(f.name)})):[]))}
 const LOCAL=['remote','cli','bg','use','to','style','barpos','notes','seen','tried','display','deny','where','corner','zoom'];
 let saveQ=Promise.resolve();
@@ -1112,8 +1135,8 @@ async function wayTest(w){const m=$('cicmsg'),W=WAYS[w];if(running){m.textConten
 /* ---- 声 ---- */
 let voice=false,autoT=0,hotT=0;
 $('wave').innerHTML=Array.from({length:22},(_,i)=>`<i style="--i:${i*7%11}"></i>`).join('');
-function unvoice(){voice=false;clearTimeout(autoT);root.classList.remove('voicing')}
-async function listen(){view('main');root.classList.add('voicing');await size(false);$('box').focus();$('hint').textContent='Windowsの音声入力を開いています…';
+function unvoice(){voice=false;clearTimeout(autoT);root.classList.remove('voicing');mark()}
+async function listen(){if(!started)return view('hello');view('main');root.classList.add('voicing');mark();await size(false);$('box').focus();$('hint').textContent='Windowsの音声入力を開いています…';
   try{const h=await hand();$('box').focus();await h.call('voice');rest();if(!root.classList.contains('voicing'))return;voice=true;$('hint').textContent='話してください。'+(cfg.auto?'止まって4秒たつと送ります。':'終わったら ✓ を押します。')}catch(e){unvoice();$('hint').textContent='音声入力を開けませんでした。Windowsキー+H を押してみてください。'}}
 $('vno').onclick=()=>{unvoice();$('box').value='';$('box').blur();$('hint').textContent='';size(true)};$('vyes').onclick=()=>{const t=$('box').value;if(t.trim())submit(t);else $('hint').textContent='まだ言葉が入っていません。'};
 $('box').addEventListener('input',()=>{$('wave').classList.add('hot');clearTimeout(hotT);hotT=setTimeout(()=>$('wave').classList.remove('hot'),900)});
@@ -1553,7 +1576,7 @@ async function gLogin(scopes=[]){if(!FB){$('fbset').open=true;throw new Say('先
   try{const o={fb:FB,scopes:again?want:[],hint:acct?.email||'',msg:again?'コネクターが使う許可を、Googleの画面で確かめます。':'ボタンを押して、使うGoogleアカウントを選んでください。'};
     const x=await authCall({op:'login',key:FB.apiKey,page:LOGIN.replace('/*O*/',()=>JSON.stringify(o).replace(/</g,'\\u003c'))}),keep=idTok,a=seeToken(x);
     if(again){if(a.uid!==acct.uid){idTok=keep;throw new Say(`いまログインしている ${acct.email} を選んでください。`)}acct.refresh=a.refresh;gTok={t:x.access,s:want,end:Date.now()+55*60000};await keepAcct();$('gmsg').textContent='許可を確かめました。';return}
-    acct=a;perm=undefined;again9=true;try{await enter(true)}finally{again9=false}if(fsOk){await oldKeys().catch(console.error);if(cfg.remote)remoteOn(true).catch(e=>say(e.message,'e'));if(cfg.cli)cliOn(true).catch(e=>say(e.message,'e'));permAlive().catch(()=>{});if(cfg.vault&&!V)setTimeout(()=>$('vp1').focus(),80)}$('gmsg').textContent=may()?`ログインしました。${ruleMsg}`:'ログインしましたが、このアカウントは追加機能を使えるアカウントに入っていません。'}
+    acct=a;perm=undefined;again9=true;try{await enter(true)}finally{again9=false}if(fsOk){await oldKeys().catch(console.error);if(cfg.remote)remoteOn(true).catch(e=>say(e.message,'e'));if(cfg.cli)cliOn(true).catch(e=>say(e.message,'e'));permAlive().catch(()=>{});if(cfg.vault&&!V)setTimeout(()=>$('vp1').focus(),80)}$('gmsg').textContent=may()?`ログインしました。${ruleMsg}`:'ログインしましたが、このアカウントは追加機能を使えるアカウントに入っていません。';if(wantView&&may()&&!$('profd').open&&!(cfg.vault&&!V))view(wantView)}
   finally{$('ggcancel').hidden=true;drawConn();drawSeg()}}
 /* ずっと使える許可。自分専用のクライアントがあれば更新用の鍵を使い、なければ1時間の許可を使う */
 let perm; // undefined=まだ読んでいない
@@ -1820,7 +1843,7 @@ let mcSure=0;$('mcodel').onclick=async()=>{const m=$('mcmsg');if(Date.now()-mcSu
 
 /* ---- ボタン ---- */
 $('send').onclick=()=>submit($('box').value);$('mic').onclick=listen;$('stop').onclick=halt;
-async function chatOpen(){view('main');root.classList.remove('voicing');voice=false;await size(false);$('box').focus()}
+async function chatOpen(){if(!started&&!web)return view('hello');view('main');root.classList.remove('voicing');voice=false;await size(false);$('box').focus()}
 $('chat').onclick=()=>{if(mini||$('main').hidden||root.classList.contains('voicing'))chatOpen();else size(true)};
 $('more').onclick=()=>{if(!$('hello').hidden)return;if(!mini&&!$('menu').hidden)return size(true);view('menu');size(false)};
 $('t-main').onclick=chatOpen;for(const k of['menu','flow','dev','conn'])$('t-'+k).onclick=()=>{view(k);size(false)};
@@ -1830,7 +1853,7 @@ $('quit').onclick=async()=>{const b=$('quit');
   if(running){if(cfg.bg){await size(true);desk.notification.show({body:tr('裏で続けています。画面右下のアイコンから戻せます。')}).catch(()=>{});return desk.window.hide().catch(()=>{})}return tell('AIが動いているため閉じることができません。')}
   if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='閉じる？';clearTimeout(quitT);quitT=setTimeout(()=>{b.dataset.sure='';b.textContent='✕'},4000);return}
   clearTimeout(quitT);b.disabled=true;stat('閉じています…');
-  try{shareOff();await flush().catch(console.error);if(cfg.remote)await remoteOn(false);if(cfg.cli)await cliOn(false);await desk.tray.remove().catch(()=>{});await(await hand()).call('quit');await sleep(2500)}catch(e){console.error(e)} // 閉じられたら、ここから先は動かない
+  const T=(f,n=4000)=>within(Promise.resolve().then(f),n).catch(console.error);await T(shareOff);await T(flush,8000);if(cfg.remote)await T(()=>remoteOn(false));if(cfg.cli)await T(()=>cliOn(false));await T(()=>desk.tray.remove());await sleep(700);for(let i=0;i<2;i++){await T(async()=>(await hand()).call('quit'),15000);await sleep(2500)}if(!started)return; // 閉じられたら、ここから先は動かない
   b.disabled=false;b.dataset.sure='';b.textContent='✕';trayOn();if(cfg.remote)remoteOn(true).catch(console.error);if(cfg.cli)cliOn(true).catch(console.error);stat('');view('menu');await size(false);tell('閉じられませんでした。画面右下のアイコンを右クリックして「Exit」を選んでください。')};
 $('gear').onclick=()=>{view('set');size(false)};$('back').onclick=()=>view('main');$('pinmode').onclick=()=>{pinning=!pinning;drawTools()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!mini&&floating&&!answer&&!e.isComposing){e.preventDefault();size(true)}});
@@ -1852,10 +1875,11 @@ for(const k of['auto','read','every','real','plan','keep','eco','trace','bg'])$(
 function icon(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.beginPath();g.roundRect(8,8,240,240,56);g.clip();g.fillStyle='#2456c7';g.fillRect(0,0,128,256);g.fillStyle='#d8431c';g.fillRect(128,0,128,256);g.fillStyle='#fff';g.beginPath();[[92,52],[92,188],[128,156],[152,212],[180,199],[156,146],[204,146]].forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.fill();return c.toDataURL('image/png')}
 function trayOn(){desk.tray.set({icon:icon(),iconIsTemplate:false,toolTip:'おまかせボタン',menu:[{label:uiCol()<0?'開く':tr('もどる'),click:()=>{desk.window.show();view('main');size(false)}},{label:uiCol()<0?'作業を止める':tr('止める'),click:halt}]}).catch(()=>{});}
 async function ready(){
-  home=await desk.os.homedir();
+  home=await desk.os.homedir();started=true;
   try{legacy=JSON.parse(await desk.fs.readFile(DIR+'/settings.json','utf8'));take(legacy)}catch{}delete cfg.gate;delete cfg.gt;
   showCfg();
   if(await desk.permissions.state('overlay')==='granted')try{const r=await desk.window.setOptions(WINOPT);if(r.reloading)return;floating=r.applied==='now';if(!floating)say('アプリを一度終了して開き直すと、浮かぶボタンになります。','s')}catch(e){console.error(e)}
+  else{const d=say('いつも一番上に出すための許可がありません。「許可の設定を開く」から、オンにしてください。','e');d.append(el('button',{textContent:'許可の設定を開く',onclick:()=>desk.permissions.manage().then(()=>location.reload()).catch(console.error)}))}
   root.classList.toggle('float',floating);root.classList.toggle('mini',mini=floating);
   view('main');await dress(true);if(!barm()&&!$('log').children.length)say('何をしましょうか？ 担当範囲は上で変えられます。');
   await services();
@@ -1863,7 +1887,7 @@ async function ready(){
   delete cfg.store;if(!FB)try{const t=await getKey('fb');FB=t?JSON.parse(t):null}catch(e){console.error(e)}await loadAcct();
   if(acct){gate=acct.gate||gate;try{await enter(false)}catch(e){say(e.message||'保存したデータを読めませんでした。','e')}view('main');if(ruleMsg)say(ruleMsg,'e');if(cfg.vault&&!V)say(LOCKED,'s')}else if(FB){const d=say('Googleへログインすると、クラウドの設定や機能を読みこみます。アプリを開くたびに、1回ログインします。','s');d.append(el('button',{className:'go',textContent:'Googleへログイン',onclick:()=>{view('conn');gLogin().catch(e=>{$('gmsg').textContent=e.message})}}))}else say('「つなぐ」で「はじめての準備」をすると、Googleへログインして、設定や作った機能を保存できます。','s');
   showCfg();
-  try{shows=(await(await hand()).call('displays')).displays}catch(e){say(e.message,'e')}
+  try{shows=(await(await hand()).call('displays')).displays}catch(e){showErr=true;say(e.message,'e')}if(!started)return;
   if(cfg.display&&shows.length&&!shows.some(d=>d.name===cfg.display)){cfg.display='';say('前に選んだ画面がつながっていないので、メインの画面に戻しました。','s')}
   drawSeg();rest();afterUpdate();if(cfg.remote)remoteOn(true).catch(e=>say(e.message,'e'));if(cfg.cli)cliOn(true).catch(e=>say(e.message,'e'));setTimeout(watchUpdate,8000);setInterval(watchUpdate,6*3600000);if(acct)permAlive().catch(console.error);readLimits();
   const G=desk.globalShortcut;
@@ -1886,15 +1910,20 @@ async function boot(){
       b.onclick=()=>desk.install[s==='installed'?'open':'request']().then(r=>{if(r!=='opened'&&r!=='cancelled')show(r)},e=>{$('instmsg').textContent='開けませんでした：'+e.message})};
     show(await desk?.install?.state().catch(()=>'')||'unavailable');if(window.claude)webApp().catch(console.error);return;
   }
-  $('land').hidden=true;$('app').hidden=false;desk.app.dock.setIcon(icon()).catch(console.error);
+  desk=guard(desk);$('land').hidden=true;$('app').hidden=false;desk.app.dock.setIcon(icon()).catch(console.error);
   sample=await window.claude.use('sample');
   if(await desk.os.platform()!=='win32'){view('hello');$('start').hidden=true;$('hmsg').textContent='このアプリはWindows専用です。';return}
-  const st=await desk.permissions.state('full-access');
-  if(st==='granted')return ready().catch(fail);
-  view('hello');
-  $('start').onclick=async()=>{$('start').disabled=true;$('hmsg').textContent='準備しています…';try{const p=await desk.permissions.request();if(p['full-access']!=='granted'){$('hmsg').textContent='許可がないと操作できません。';if(p['full-access']==='denied')await desk.permissions.manage().catch(()=>{});return}await ready()}catch(e){fail(e)}finally{$('start').disabled=false}};
+  view('hello');stat('許可を待っています');const P=desk.permissions,all=()=>P.state(),need=p=>p['full-access']==='granted'&&p.overlay!=='prompt';
+  $('start').disabled=true;$('hmsg').textContent='アプリの状態を確かめています…';
+  let p=await all();for(let i=0;i<12&&p['full-access']==='unavailable';i++){await sleep(700);p=await all()} // 開いた直後は、まだ分からないことがある
+  const go=async()=>{stat('');$('hmsg').textContent='準備しています…';await ready()};
+  $('start').onclick=async()=>{$('start').disabled=true;$('hmsg').textContent='準備しています…';
+    try{p=await all();if(p['full-access']==='denied')await P.manage();else if(!need(p))await P.request();p=await all();
+      if(p['full-access']==='granted')return await go();$('hmsg').textContent=p['full-access']==='unavailable'?'いまは許可を確かめられません。少し待ってから、もう一度押してください。':'許可がないと操作できません。'}catch(e){fail(e)}finally{$('start').disabled=false}};
+  $('start').disabled=false;$('hmsg').textContent='';
+  if(need(p))return go().catch(fail);
 }
-function fail(e){console.error(e);$('hmsg').textContent=e.message;view('hello')}
+function fail(e){console.error(e);started=false;$('hmsg').textContent=e.message;view('hello')}
 boot();
 </script>
 </body>
