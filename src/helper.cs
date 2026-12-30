@@ -62,6 +62,13 @@ static class N {
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
   [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
   [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr a, int x, int y, int w, int t, uint f);
+  [StructLayout(LayoutKind.Sequential)] public struct PLACE { public int len, flags, show; public Point min, max; public RECT rc; }
+  [DllImport("user32.dll")] public static extern bool GetWindowPlacement(IntPtr h, ref PLACE p);
+  [DllImport("user32.dll")] public static extern bool SetWindowPlacement(IntPtr h, ref PLACE p);
+  [StructLayout(LayoutKind.Sequential)] public struct LASTIN { public uint cb, time; }
+  [DllImport("user32.dll")] public static extern bool GetLastInputInfo(ref LASTIN l);
+  [DllImport("user32.dll")] public static extern bool AttachThreadInput(uint a, uint b, bool on);
+  [DllImport("kernel32.dll")] public static extern uint GetCurrentThreadId();
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
   [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
   [DllImport("user32.dll")] public static extern bool GetGUIThreadInfo(uint t, ref GUI g);
@@ -92,7 +99,9 @@ static class Program {
   static IntPtr lastRoot = IntPtr.Zero, lastWnd = IntPtr.Zero;
   static readonly string[] Block = { "claude", "consent", "credentialuibroker", "lockapp", "logonui", "sechealthui", "1password", "bitwarden", "keepass", "lastpass" };
 
-  [MTAThread] static int Main() {
+  [MTAThread] static int Main(string[] args) {
+    if (args.Length > 0 && args[0] == "share") { try { N.SetProcessDpiAwarenessContext(new IntPtr(-4)); } catch { } J.MaxJsonLength = int.MaxValue; ovh = new IntPtr(-1); return Share.Run(); }
+    if (args.Length > 0 && args[0] == "auth") { J.MaxJsonLength = int.MaxValue; return Auth.Run(); }
     try { if (!N.SetProcessDpiAwarenessContext(new IntPtr(-4))) N.SetProcessDPIAware(); } catch { N.SetProcessDPIAware(); }
     J.MaxJsonLength = int.MaxValue;
     region = view = Screen.PrimaryScreen.WorkingArea;
@@ -126,7 +135,33 @@ static class Program {
   static double D(Dictionary<string, object> m, string k) { return Convert.ToDouble(m[k], System.Globalization.CultureInfo.InvariantCulture); }
   static Exception No(string s) { return new InvalidOperationException(s); }
 
+  // 利用者が使っている窓（キーボードの行き先）を、作業の前後で変えない
+  static readonly byte[] Salt = Encoding.UTF8.GetBytes("OmakaseButton");
+  static readonly string[] Quiet = { "open", "bring", "click", "type", "key", "scroll", "chrome", "tile" };
   static void Do(string cmd, Dictionary<string, object> m, Dictionary<string, object> res) {
+    bool guard = Array.IndexOf(Quiet, cmd) >= 0 && !B(m, "steal"); bool isReal = B(m, "real") && real;
+    if (guard && isReal) WaitIdle();
+    IntPtr mine = N.GetForegroundWindow();
+    try { Do1(cmd, m, res); }
+    finally { if (guard && mine != IntPtr.Zero) { for (int i = 0; i < (isReal ? 1 : 5); i++) { Thread.Sleep(80); if (GiveBack(mine)) res["gaveback"] = true; } } }
+  }
+  static bool GiveBack(IntPtr mine) {
+    IntPtr now = N.GetForegroundWindow();
+    if (now == mine || !N.IsWindowVisible(mine) || N.IsIconic(mine)) return false;
+    // 利用者が自分で別の窓へ移ったのなら、じゃまをしない
+    IntPtr top = N.GetAncestor(now, 2); if (now != IntPtr.Zero && top != lastRoot && top != aim && N.GetLastActivePopup(lastRoot) != top) return false;
+    uint pid, a = N.GetWindowThreadProcessId(now, out pid), me = N.GetCurrentThreadId();
+    bool at = a != 0 && a != me && N.AttachThreadInput(me, a, true);
+    try { return N.SetForegroundWindow(mine); } finally { if (at) N.AttachThreadInput(me, a, false); }
+  }
+  static void WaitIdle() { // 本物を借りるのは、利用者の手が1.5秒止まってから
+    for (int i = 0; i < 100; i++) {
+      N.LASTIN l = new N.LASTIN(); l.cb = 8; if (!N.GetLastInputInfo(ref l) || unchecked((uint)Environment.TickCount - l.time) > 1500) return;
+      Thread.Sleep(200);
+    }
+    throw No("あなたが入力中なので、本物のマウスとキーボードは借りませんでした");
+  }
+  static void Do1(string cmd, Dictionary<string, object> m, Dictionary<string, object> res) {
     switch (cmd) {
       case "region": SetRegion(S(m, "side"), S(m, "display"), B(m, "show")); back = S(m, "mode") == "back"; aim = IntPtr.Zero; lastRoot = lastWnd = IntPtr.Zero; real = B(m, "real") && !back; Deny(m); break;
       case "displays": Displays(res); break;
@@ -138,6 +173,16 @@ static class Program {
       case "scroll": Scroll(m); break;
       case "open": Open(S(m, "target"), res); break;
       case "bring": Bring(S(m, "title"), res); break;
+      case "tile": Tile(S(m, "layout"), S(m, "side"), S(m, "display"), res); break;
+      case "untile": Untile(res); break;
+      case "chrome": Chrome(res); break;
+      case "seal": res["data"] = Convert.ToBase64String(System.Security.Cryptography.ProtectedData.Protect(Encoding.UTF8.GetBytes(S(m, "text")), Salt, System.Security.Cryptography.DataProtectionScope.CurrentUser)); break;
+      case "unseal": res["text"] = Encoding.UTF8.GetString(System.Security.Cryptography.ProtectedData.Unprotect(Convert.FromBase64String(S(m, "data")), Salt, System.Security.Cryptography.DataProtectionScope.CurrentUser)); break;
+      case "quit": Quit(res); break;
+      case "claude": Process.Start("claude://claude.ai/new?q=" + Uri.EscapeDataString(S(m, "q"))); break;
+      case "clip": res["text"] = Clip(); break;
+      case "shot": Shot(S(m, "display"), res); break;
+      case "media": Media(S(m, "key")); break;
       case "voice": Tap(0x5B, 0x48); break;
       default: throw No("unknown command");
     }
@@ -156,11 +201,125 @@ static class Program {
       foreach (object o in (System.Collections.IEnumerable)v) if (o != null && o.ToString().Trim().Length > 0) l.Add(o.ToString().Trim());
     deny = l.ToArray();
   }
+  static Screen AreaOf(string display) {
+    if (display.Length == 0) return Screen.PrimaryScreen;
+    foreach (Screen q in Screen.AllScreens) if (q.DeviceName == display) return q;
+    throw No("選んだ画面がつながっていません。画面を選び直してください");
+  }
+  // 画面を分ける。元の位置を覚えておき、いつでも戻せるようにする
+  static List<KeyValuePair<IntPtr, N.PLACE>> undo = new List<KeyValuePair<IntPtr, N.PLACE>>();
+  static List<IntPtr> Users() {
+    List<IntPtr> l = new List<IntPtr>();
+    foreach (IntPtr h in Tops()) { Rectangle r = Rect(h); if (r.Width > 120 && r.Height > 80 && Title(h).IndexOf("おまかせボタン", StringComparison.Ordinal) < 0) l.Add(h); }
+    return l;
+  }
+  static void Keep(IntPtr h) { N.PLACE p = new N.PLACE(); p.len = Marshal.SizeOf(typeof(N.PLACE)); if (N.GetWindowPlacement(h, ref p)) undo.Add(new KeyValuePair<IntPtr, N.PLACE>(h, p)); }
+  static void Tile(string layout, string side, string display, Dictionary<string, object> res) {
+    Rectangle a = AreaOf(display).WorkingArea; List<IntPtr> w = Users(); List<Rectangle> r = new List<Rectangle>();
+    int hw = a.Width / 2, hh = a.Height / 2, tw = a.Width / 3;
+    Rectangle L1 = new Rectangle(a.X, a.Y, hw, a.Height), R1 = new Rectangle(a.X + hw, a.Y, a.Width - hw, a.Height);
+    if (layout == "me") r.Add(side == "left" ? R1 : L1);
+    else if (layout == "two") { r.Add(L1); r.Add(R1); }
+    else if (layout == "rows") { r.Add(new Rectangle(a.X, a.Y, a.Width, hh)); r.Add(new Rectangle(a.X, a.Y + hh, a.Width, a.Height - hh)); }
+    else if (layout == "three") for (int i = 0; i < 3; i++) r.Add(new Rectangle(a.X + tw * i, a.Y, i == 2 ? a.Width - tw * 2 : tw, a.Height));
+    else if (layout == "four") for (int i = 0; i < 4; i++) r.Add(new Rectangle(a.X + hw * (i % 2), a.Y + hh * (i / 2), i % 2 == 1 ? a.Width - hw : hw, i / 2 == 1 ? a.Height - hh : hh));
+    else if (layout == "desktop") { undo.Clear(); foreach (IntPtr h in w) { Keep(h); N.ShowWindow(h, 6); } res["count"] = w.Count; return; }
+    else throw No("unknown layout");
+    if (w.Count == 0) throw No("並べる窓がありません");
+    undo.Clear(); int n = Math.Min(w.Count, r.Count);
+    for (int i = 0; i < n; i++) {
+      Keep(w[i]); if (N.IsZoomed(w[i])) { N.ShowWindow(w[i], 4); Thread.Sleep(80); }
+      for (int k = 0; k < 2; k++) N.SetWindowPos(w[i], IntPtr.Zero, r[i].X, r[i].Y, r[i].Width, r[i].Height, 0x14);
+    }
+    res["count"] = n;
+  }
+  static void Untile(Dictionary<string, object> res) {
+    if (undo.Count == 0) throw No("元にもどす並びがありません");
+    for (int i = undo.Count - 1; i >= 0; i--) { N.PLACE p = undo[i].Value; if (N.IsWindowVisible(undo[i].Key)) N.SetWindowPlacement(undo[i].Key, ref p); }
+    res["count"] = undo.Count; undo.Clear();
+  }
+  static void Chrome(Dictionary<string, object> res) {
+    foreach (IntPtr h in Tops()) if (Proc(h).ToLowerInvariant() == "chrome" && !Blocked(h)) { Fit(h, false); res["window"] = Title(h); return; }
+    HashSet<IntPtr> before = new HashSet<IntPtr>(Tops()); IntPtr prev = N.GetForegroundWindow();
+    try { Process.Start("chrome.exe", "--new-window \"https://www.google.com/\""); } catch { throw No("Chromeが見つかりません"); }
+    WaitNew(before, prev, res);
+  }
+  // このアプリ自身の窓だけを閉じる
+  static void Quit(Dictionary<string, object> res) {
+    int n = 0;
+    N.EnumWindows(delegate(IntPtr h, IntPtr x) {
+      if (!N.IsWindowVisible(h) || Title(h) != "おまかせボタン") return true;
+      string p = Proc(h).ToLowerInvariant();
+      if (p == "explorer" || p == "chrome" || p == "msedge" || p == "firefox" || p == "brave" || p.Length == 0) return true;
+      N.PostMessage(h, 0x10, IntPtr.Zero, IntPtr.Zero); n++; return true; }, IntPtr.Zero);
+    res["count"] = n;
+  }
+  // ---- 画面リモート用 ----
+  public static byte[] Snap(string display, out Rectangle a) {
+#if TEST
+    a = new Rectangle(0, 0, 1920, 1080); using (Bitmap b = new Bitmap(960, 540)) { using (Graphics g = Graphics.FromImage(b)) { g.Clear(Color.DarkBlue); g.FillRectangle(Brushes.Orange, 480, 0, 480, 540); } return Jpeg(b, 60L); }
+#else
+    a = AreaOf(display).Bounds; double k = Math.Max(1.0, a.Width / 1280.0);
+    using (Bitmap f = new Bitmap(a.Width, a.Height, PixelFormat.Format24bppRgb))
+    using (Bitmap b = new Bitmap((int)(a.Width / k), (int)(a.Height / k), PixelFormat.Format24bppRgb)) {
+      using (Graphics g = Graphics.FromImage(f)) {
+        g.CopyFromScreen(a.Location, Point.Empty, a.Size);
+        N.EnumWindows(delegate(IntPtr h, IntPtr x) { if (N.IsWindowVisible(h) && !N.IsIconic(h) && Private(h)) { int cl = 0; try { N.DwmGetWindowAttribute(h, 14, out cl, 4); } catch { } Rectangle r = Rect(h); if (cl == 0) hide.Add(r); } return true; }, IntPtr.Zero);
+        foreach (Rectangle z in hide) { Rectangle c = Rectangle.Intersect(z, a0(a)); if (c.IsEmpty) continue; c.Offset(-a.X, -a.Y); g.FillRectangle(Brushes.DimGray, c); } hide.Clear();
+      }
+      using (Graphics g = Graphics.FromImage(b)) { g.InterpolationMode = InterpolationMode.Bilinear; g.DrawImage(f, 0, 0, b.Width, b.Height); }
+      return Jpeg(b, 55L);
+    }
+#endif
+  }
+  static Rectangle a0(Rectangle a) { return a; }
+  static readonly List<Rectangle> hide = new List<Rectangle>();
+  static bool Private(IntPtr h) { // 見せないと決めたアプリと、パスワード管理アプリ
+    if (Denied(h)) return true; string p = Proc(h).ToLowerInvariant();
+    foreach (string b in Block) if (b != "claude" && p.IndexOf(b, StringComparison.Ordinal) >= 0) return true; return false;
+  }
+  static byte[] Jpeg(Bitmap b, long q) {
+    using (MemoryStream ms = new MemoryStream()) {
+      ImageCodecInfo jpg = null; foreach (ImageCodecInfo c in ImageCodecInfo.GetImageEncoders()) if (c.MimeType == "image/jpeg") jpg = c;
+      EncoderParameters ep = new EncoderParameters(1); ep.Param[0] = new EncoderParameter(System.Drawing.Imaging.Encoder.Quality, q); b.Save(ms, jpg, ep); return ms.ToArray();
+    }
+  }
+  public static void SetDeny(Dictionary<string, object> m) { Deny(m); }
+  public static void RemoteAct(Dictionary<string, object> o, Rectangle a) {
+    string k = S(o, "k");
+    if (k == "tap") {
+      Point p = new Point(a.X + (int)(D(o, "x") * a.Width), a.Y + (int)(D(o, "y") * a.Height)); if (!a.Contains(p)) return;
+      IntPtr h = N.GetAncestor(N.WindowFromPoint(p), 2); if (h == IntPtr.Zero || Private(h)) return;
+      N.SetCursorPos(p.X, p.Y); Thread.Sleep(20); bool rb = Has(o, "b") && D(o, "b") == 1; N.mouse_event(rb ? 8u : 2u, 0, 0, 0, UIntPtr.Zero); N.mouse_event(rb ? 16u : 4u, 0, 0, 0, UIntPtr.Zero); return;
+    }
+    IntPtr f = N.GetAncestor(N.GetForegroundWindow(), 2); if (f == IntPtr.Zero || Private(f)) return;
+    if (k == "text") { string t = S(o, "t"); if (t.Length > 2000) t = t.Substring(0, 2000); foreach (char c in t) { if (c == '\n') Tap(13); else if (c != '\r') N.Uni(c); Thread.Sleep(3); } }
+    else if (k == "key") { string v = S(o, "v"); if (v == "enter" || v == "backspace" || v == "esc") Tap(Vk(v)); }
+    else if (k == "scroll") N.mouse_event(0x800, 0, 0, S(o, "v") == "up" ? 360 : -360, UIntPtr.Zero);
+  }
+  public static void Say(object o) { lock (J) Send(o); }
+  public static Dictionary<string, object> Parse(string t) { return new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(t); }
+  public static string Str(Dictionary<string, object> m, string k) { return S(m, k); }
+  public static bool Yes(Dictionary<string, object> m, string k) { return B(m, k); }
+  static string Clip() {
+    string t = ""; Thread th = new Thread(delegate() { try { if (Clipboard.ContainsText()) t = Clipboard.GetText(); } catch { } });
+    th.SetApartmentState(ApartmentState.STA); th.Start(); th.Join(3000); return t;
+  }
+  static void Shot(string display, Dictionary<string, object> res) {
+    Rectangle a = AreaOf(display).Bounds;
+    string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "おまかせボタン"); Directory.CreateDirectory(dir);
+    string f = Path.Combine(dir, DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".png");
+    using (Bitmap b = new Bitmap(a.Width, a.Height, PixelFormat.Format24bppRgb)) {
+      using (Graphics g = Graphics.FromImage(b)) g.CopyFromScreen(a.Location, Point.Empty, a.Size);
+      b.Save(f, ImageFormat.Png);
+    }
+    res["path"] = f;
+  }
+  static void Media(string k) {
+    switch (k) { case "mute": Tap(0xAD); break; case "down": Tap(0xAE, 0xAE); break; case "up": Tap(0xAF, 0xAF); break; case "next": Tap(0xB0); break; case "play": Tap(0xB3); break; default: throw No("unknown key"); }
+  }
   static void SetRegion(string side, string display, bool show) {
-    Screen sc = display.Length == 0 ? Screen.PrimaryScreen : null;
-    if (sc == null) foreach (Screen q in Screen.AllScreens) if (q.DeviceName == display) sc = q;
-    if (sc == null) throw No("選んだ画面がつながっていません。画面を選び直してください");
-    Rectangle a = sc.WorkingArea; int half = a.Width / 2;
+    Rectangle a = AreaOf(display).WorkingArea; int half = a.Width / 2;
     if (side == "left") a = new Rectangle(a.X, a.Y, half, a.Height);
     else if (side == "right") a = new Rectangle(a.X + half, a.Y, a.Width - half, a.Height);
     region = view = a; items.Clear();
@@ -397,7 +556,8 @@ static class Program {
       try {
         if (el.TryGetCurrentPattern(ValuePattern.Pattern, out o) && !((ValuePattern)o).Current.IsReadOnly) {
           ValuePattern v = (ValuePattern)o; string want = (add ? v.Current.Value : "") + text;
-          v.SetValue(want); if (!back) try { el.SetFocus(); } catch { }
+          v.SetValue(want); // 欄に直接入れる。SetFocus は利用者の入力先を奪うので使わない
+         
           res["via"] = "value"; return;
         }
       } catch (InvalidOperationException) { }
@@ -486,9 +646,12 @@ static class Program {
       if (target.Trim().Length == 0 || path == null) throw No("「" + target + "」というアプリが見つかりません");
       Process.Start("explorer.exe", "\"shell:AppsFolder\\" + path + "\""); res["opened"] = best;
     }
+    WaitNew(before, prev, res);
+  }
+  static void WaitNew(HashSet<IntPtr> before, IntPtr prev, Dictionary<string, object> res) {
     for (int i = 0; i < 40; i++) {
       Thread.Sleep(200);
-      foreach (IntPtr h in Tops()) if (!before.Contains(h) && !Blocked(h) && Rect(h).Width > 200) { Thread.Sleep(500); Fit(h, true); if (back && prev != IntPtr.Zero) N.SetForegroundWindow(prev); res["window"] = Title(h); return; }
+      foreach (IntPtr h in Tops()) if (!before.Contains(h) && !Blocked(h) && Rect(h).Width > 200) { Thread.Sleep(500); Fit(h, true); res["window"] = Title(h); return; }
     }
     res["window"] = null;
   }
@@ -496,5 +659,176 @@ static class Program {
     if (title.Trim().Length == 0) throw No("窓の名前がありません");
     foreach (IntPtr h in Tops()) if (!Blocked(h) && Title(h).IndexOf(title, StringComparison.CurrentCultureIgnoreCase) >= 0) { Fit(h, false); res["window"] = Title(h); return; }
     throw No("その窓は見つかりません");
+  }
+}
+
+// 画面リモート。同じネットワークの相手と、サーバーを通さず直接つながる。
+// パスワードから作った鍵で相手を確かめ（パスワード自体は送らない）、本人の承認のあとに、暗号化した画面を送る。
+static class Share {
+  class Ses { public string Sid, Nonce, C = "", Name = "", Ip = ""; public int State; public long Seq, SeqA; public DateTime Seen = DateTime.UtcNow; public byte[] E, M; }
+  static readonly Dictionary<string, Ses> all = new Dictionary<string, Ses>(); static readonly object gate = new object();
+  static byte[] aesK, macK, salt; const int Iter = 120000; static int fails; static bool control, dead; static string display = "", page = ""; static Rectangle area;
+  static string Hx(byte[] b) { StringBuilder s = new StringBuilder(b.Length * 2); foreach (byte x in b) s.Append(x.ToString("x2")); return s.ToString(); }
+  static byte[] Un(string s) { if (s.Length % 2 != 0) throw new FormatException(); byte[] b = new byte[s.Length / 2]; for (int i = 0; i < b.Length; i++) b[i] = Convert.ToByte(s.Substring(i * 2, 2), 16); return b; }
+  static byte[] Rnd(int n) { byte[] b = new byte[n]; using (System.Security.Cryptography.RandomNumberGenerator r = System.Security.Cryptography.RandomNumberGenerator.Create()) r.GetBytes(b); return b; }
+  static byte[] H(byte[] k, params byte[][] p) { using (System.Security.Cryptography.HMACSHA256 h = new System.Security.Cryptography.HMACSHA256(k)) using (MemoryStream ms = new MemoryStream()) { foreach (byte[] x in p) ms.Write(x, 0, x.Length); return h.ComputeHash(ms.ToArray()); } }
+  static byte[] T(string s) { return Encoding.UTF8.GetBytes(s); }
+  static bool Same(byte[] a, byte[] b) { int d = a.Length ^ b.Length; for (int i = 0; i < a.Length && i < b.Length; i++) d |= a[i] ^ b[i]; return d == 0; }
+  static byte[] Crypt(byte[] key, byte[] iv, byte[] data, bool enc) {
+    using (System.Security.Cryptography.Aes a = System.Security.Cryptography.Aes.Create()) { a.KeySize = 256; a.Key = key; a.IV = iv; a.Mode = System.Security.Cryptography.CipherMode.CBC; a.Padding = System.Security.Cryptography.PaddingMode.PKCS7;
+      using (System.Security.Cryptography.ICryptoTransform t = enc ? a.CreateEncryptor() : a.CreateDecryptor()) return t.TransformFinalBlock(data, 0, data.Length); }
+  }
+  static Dictionary<string, object> O(params object[] kv) { Dictionary<string, object> d = new Dictionary<string, object>(); for (int i = 0; i < kv.Length; i += 2) d[(string)kv[i]] = kv[i + 1]; return d; }
+  static bool Near(System.Net.IPAddress ip) { // 家の中のネットワークと、Tailscaleなどの自分専用ネットワークだけ
+    byte[] b = ip.GetAddressBytes(); if (b.Length != 4) return false;
+    return b[0] == 10 || b[0] == 127 || (b[0] == 172 && b[1] >= 16 && b[1] < 32) || (b[0] == 192 && b[1] == 168) || (b[0] == 100 && b[1] >= 64 && b[1] < 128);
+  }
+  public static int Run() {
+    StreamReader r = new StreamReader(Console.OpenStandardInput(), new UTF8Encoding(false)); Dictionary<string, object> c = Program.Parse(r.ReadLine());
+    string pw = Program.Str(c, "password"); if (pw.Length < 8) { Program.Say(O("ev", "error", "text", "パスワードは8文字以上にしてください")); return 1; }
+    control = Program.Yes(c, "control"); display = Program.Str(c, "display"); page = Program.Str(c, "page"); Program.SetDeny(c); salt = Rnd(16);
+    using (System.Security.Cryptography.Rfc2898DeriveBytes d = new System.Security.Cryptography.Rfc2898DeriveBytes(T(pw), salt, Iter, System.Security.Cryptography.HashAlgorithmName.SHA256)) { aesK = d.GetBytes(32); macK = d.GetBytes(32); }
+    System.Net.Sockets.TcpListener l = null; int port = 47800;
+    for (; port < 47810; port++) try { l = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Any, port); l.Start(); break; } catch { l = null; }
+    if (l == null) { Program.Say(O("ev", "error", "text", "通信の入口を開けませんでした")); return 1; }
+    List<string> urls = new List<string>();
+    foreach (System.Net.NetworkInformation.NetworkInterface n in System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces()) if (n.OperationalStatus == System.Net.NetworkInformation.OperationalStatus.Up)
+      foreach (System.Net.NetworkInformation.UnicastIPAddressInformation a in n.GetIPProperties().UnicastAddresses) if (a.Address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork && Near(a.Address) && !System.Net.IPAddress.IsLoopback(a.Address)) urls.Add("http://" + a.Address + ":" + port + "/");
+    Program.Say(O("ev", "ready", "urls", urls, "port", port));
+    Thread t = new Thread(delegate() { while (!dead) { System.Net.Sockets.TcpClient k; try { k = l.AcceptTcpClient(); } catch { return; } ThreadPool.QueueUserWorkItem(delegate { try { Serve(k); } catch { } finally { k.Close(); } }); } }); t.IsBackground = true; t.Start();
+    Thread w = new Thread(delegate() { while (!dead) { Thread.Sleep(3000); lock (gate) { List<string> old = new List<string>(); foreach (Ses s in all.Values) if ((DateTime.UtcNow - s.Seen).TotalSeconds > (s.State == 1 ? 120 : 20)) old.Add(s.Sid); foreach (string x in old) { if (all[x].State == 2) Program.Say(O("ev", "off", "name", all[x].Name)); all.Remove(x); } } } }); w.IsBackground = true; w.Start();
+    string line; while (!dead && (line = r.ReadLine()) != null) { try { Dictionary<string, object> m = Program.Parse(line); string cmd = Program.Str(m, "cmd");
+        if (cmd == "stop") break; lock (gate) { Ses s; if (all.TryGetValue(Program.Str(m, "sid"), out s) && s.State == 1) { s.State = cmd == "allow" ? 2 : 3; s.Seen = DateTime.UtcNow; } } } catch { } }
+    dead = true; l.Stop(); return 0;
+  }
+  static void Reply(Stream st, string code, string type, byte[] b, string extra) {
+    byte[] h = Encoding.ASCII.GetBytes("HTTP/1.1 " + code + "\r\nContent-Type: " + type + "\r\nContent-Length: " + b.Length + "\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nX-Frame-Options: DENY\r\nReferrer-Policy: no-referrer\r\nContent-Security-Policy: default-src 'self' 'unsafe-inline' blob:; frame-ancestors 'none'\r\n" + extra + "Connection: close\r\n\r\n");
+    st.Write(h, 0, h.Length); st.Write(b, 0, b.Length); st.Flush();
+  }
+  static void Json(Stream st, params object[] kv) { Reply(st, "200 OK", "application/json; charset=utf-8", T(new JavaScriptSerializer().Serialize(O(kv))), ""); }
+  static void Serve(System.Net.Sockets.TcpClient k) {
+    k.ReceiveTimeout = 10000; k.SendTimeout = 15000; System.Net.IPAddress ip = ((System.Net.IPEndPoint)k.Client.RemoteEndPoint).Address; if (!Near(ip)) return;
+    Stream st = k.GetStream(); MemoryStream hd = new MemoryStream(); int e = 0;
+    while (e < 4) { int b = st.ReadByte(); if (b < 0 || hd.Length > 8192) return; hd.WriteByte((byte)b); e = (b == (e % 2 == 0 ? 13 : 10)) ? e + 1 : (b == 13 ? 1 : 0); }
+    string[] ls = Encoding.ASCII.GetString(hd.ToArray()).Split(new[] { "\r\n" }, StringSplitOptions.None); string[] q = ls[0].Split(' '); if (q.Length < 2) return;
+    int len = 0; string host = ""; foreach (string x in ls) { if (x.StartsWith("Content-Length:", StringComparison.OrdinalIgnoreCase)) int.TryParse(x.Substring(15).Trim(), out len); if (x.StartsWith("Host:", StringComparison.OrdinalIgnoreCase)) host = x.Substring(5).Trim().Split(':')[0]; }
+    System.Net.IPAddress hi; if (!System.Net.IPAddress.TryParse(host, out hi)) { Reply(st, "403 Forbidden", "text/plain", T("no"), ""); return; }
+    if (q[0] == "GET") { if (q[1] == "/") Reply(st, "200 OK", "text/html; charset=utf-8", T(page), ""); else Reply(st, "404 Not Found", "text/plain", T("no"), ""); return; }
+    if (q[0] != "POST" || len < 0 || len > 65536) return; byte[] body = new byte[len]; int got = 0; while (got < len) { int n = st.Read(body, got, len - got); if (n <= 0) return; got += n; }
+    Dictionary<string, object> m = Program.Parse(Encoding.UTF8.GetString(body)); string sid = Program.Str(m, "sid"); Ses s = null;
+    if (q[1] == "/hello") { lock (gate) { if (all.Count >= 8) { Json(st, "err", "混み合っています。少し待ってください。"); return; } s = new Ses(); s.Sid = Hx(Rnd(16)); s.Nonce = Hx(Rnd(16)); s.Ip = ip.ToString(); all[s.Sid] = s; } Json(st, "salt", Hx(salt), "iter", Iter, "sid", s.Sid, "n", s.Nonce); return; }
+    lock (gate) all.TryGetValue(sid, out s); if (s == null || s.Ip != ip.ToString()) { Json(st, "err", "つながりが切れました。もう一度つないでください。"); return; }
+    if (q[1] == "/auth") {
+      string c = Program.Str(m, "c"), name = Program.Str(m, "name"); bool ok; lock (gate) { if (s.State != 0) return; ok = c.Length == 32 && Same(Un(Program.Str(m, "mac")), H(macK, T("auth|" + sid + "|" + s.Nonce + "|" + c + "|" + name))); if (!ok) { all.Remove(sid); fails++; } }
+      if (!ok) { Thread.Sleep(1000); Json(st, "err", "パスワードが違います。"); if (fails >= 5) { Program.Say(O("ev", "locked")); dead = true; Environment.Exit(0); } return; }
+      bool busy = false; lock (gate) foreach (Ses o in all.Values) if (o != s && (o.State == 1 || o.State == 2)) busy = true; if (busy) { Json(st, "err", "ほかの端末がつないでいます。"); return; }
+      s.C = c; s.Name = name; s.E = H(aesK, T("e|" + s.Nonce + "|" + c)); s.M = H(macK, T("m|" + s.Nonce + "|" + c)); s.Seen = DateTime.UtcNow; s.State = 1; Program.Say(O("ev", "ask", "sid", sid, "name", name, "ip", s.Ip)); Json(st, "ok", true, "proof", Hx(H(macK, T("srv|" + sid + "|" + c)))); return;
+    }
+    if (s.State == 0) return; long seq; long.TryParse(Program.Str(m, "seq"), out seq); string data = Program.Str(m, "data"); bool go = q[1] == "/go"; if (!go && q[1] != "/act") return;
+    if (!Same(Un(Program.Str(m, "mac")), H(s.M, T((go ? "go|" + sid + "|" + seq : "ac|" + sid + "|" + seq + "|" + data))))) return;
+    lock (s) { if (seq <= (go ? s.Seq : s.SeqA)) return; if (go) s.Seq = seq; else s.SeqA = seq; s.Seen = DateTime.UtcNow; }
+    if (s.State == 1) { Json(st, "wait", true); return; } if (s.State == 3) { Json(st, "err", "パソコン側で断られました。"); lock (gate) all.Remove(sid); return; }
+    if (go) { byte[] iv = Rnd(16), ct; lock (gate) { byte[] j = Program.Snap(display, out area); ct = Crypt(s.E, iv, j, true); } byte[] mac = H(s.M, T("fr|" + seq + "|"), iv, ct); byte[] o = new byte[16 + ct.Length + 32]; iv.CopyTo(o, 0); ct.CopyTo(o, 16); mac.CopyTo(o, 16 + ct.Length); Reply(st, "200 OK", "application/octet-stream", o, "X-Control: " + (control ? "1" : "0") + "\r\n"); return; }
+    if (!control) { Json(st, "err", "見るだけの設定です。"); return; }
+    byte[] raw = Un(data); byte[] iv2 = new byte[16], c2 = new byte[raw.Length - 16]; Array.Copy(raw, iv2, 16); Array.Copy(raw, 16, c2, 0, c2.Length); Dictionary<string, object> act = Program.Parse(Encoding.UTF8.GetString(Crypt(s.E, iv2, c2, false)));
+#if TEST
+    Program.Say(O("ev", "act", "o", act));
+#else
+    Program.RemoteAct(act, area);
+#endif
+    Json(st, "ok", true);
+  }
+}
+
+// Googleログイン。いつものブラウザでログインのページを開き、結果はこのパソコンの中（localhost）だけで受け取る。
+// パスワードはGoogleの画面に入れるもので、このアプリには届かない。
+static class Auth {
+#if TEST
+  static readonly string Token = Environment.GetEnvironmentVariable("T_TOKEN"), GPage = "https://accounts.google.com/x", GToken = Token + "g", GRevoke = Token + "revoke";
+#else
+  const string Token = "https://securetoken.googleapis.com/v1/token", GPage = "https://accounts.google.com/o/oauth2/v2/auth", GToken = "https://oauth2.googleapis.com/token", GRevoke = "https://oauth2.googleapis.com/revoke";
+#endif
+  static string E(string s) { return Uri.EscapeDataString(s); }
+  static string Rnd() { byte[] b = new byte[32]; using (System.Security.Cryptography.RandomNumberGenerator r = System.Security.Cryptography.RandomNumberGenerator.Create()) r.GetBytes(b); return Convert.ToBase64String(b).TrimEnd('=').Replace('+', '-').Replace('/', '_'); }
+  static Dictionary<string, object> O(params object[] kv) { Dictionary<string, object> d = new Dictionary<string, object>(); for (int i = 0; i < kv.Length; i += 2) d[(string)kv[i]] = kv[i + 1]; return d; }
+  static int Bad(string code, string text) { Program.Say(O("ev", "error", "code", code, "text", text)); return 1; }
+  static int Give(string key, string refresh, string access) {
+    System.Net.ServicePointManager.SecurityProtocol |= (System.Net.SecurityProtocolType)3072;
+    System.Net.HttpWebRequest q = (System.Net.HttpWebRequest)System.Net.WebRequest.Create(Token + "?key=" + E(key)); q.Method = "POST"; q.ContentType = "application/x-www-form-urlencoded"; q.Timeout = 30000; q.AllowAutoRedirect = false;
+    byte[] b = Encoding.ASCII.GetBytes("grant_type=refresh_token&refresh_token=" + E(refresh)); q.ContentLength = b.Length; System.Net.WebResponse r;
+    try { using (Stream s = q.GetRequestStream()) s.Write(b, 0, b.Length); r = q.GetResponse(); } catch (System.Net.WebException e) { if (e.Response == null) return Bad("offline", "Googleにつながりませんでした"); r = e.Response; }
+    Dictionary<string, object> m; using (r) using (StreamReader t = new StreamReader(r.GetResponseStream(), Encoding.UTF8)) m = Program.Parse(t.ReadToEnd());
+    object x; if (m.TryGetValue("error", out x)) { Dictionary<string, object> d = x as Dictionary<string, object>; string c = d == null ? Convert.ToString(x) : Program.Str(d, "message"); return Bad(c, c); }
+    m["ev"] = "done"; m["access"] = access; Program.Say(m); return 0;
+  }
+  static void Reply(Stream s, string code, string type, string text) {
+    byte[] o = Encoding.UTF8.GetBytes(text), hd = Encoding.ASCII.GetBytes("HTTP/1.1 " + code + "\r\nContent-Type: " + type + "; charset=utf-8\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nX-Frame-Options: DENY\r\nContent-Length: " + o.Length + "\r\nConnection: close\r\n\r\n");
+    s.Write(hd, 0, hd.Length); s.Write(o, 0, o.Length); s.Flush();
+  }
+  // ずっと使える許可。利用者が自分で作った「自分専用」のクライアントで、更新用の鍵をもらう
+  static Dictionary<string, object> Post(string url, string form) {
+    System.Net.ServicePointManager.SecurityProtocol |= (System.Net.SecurityProtocolType)3072;
+    System.Net.HttpWebRequest q = (System.Net.HttpWebRequest)System.Net.WebRequest.Create(url); q.Method = "POST"; q.ContentType = "application/x-www-form-urlencoded"; q.Timeout = 30000; q.AllowAutoRedirect = false;
+    byte[] b = Encoding.ASCII.GetBytes(form); q.ContentLength = b.Length; using (Stream s = q.GetRequestStream()) s.Write(b, 0, b.Length);
+    System.Net.WebResponse r; try { r = q.GetResponse(); } catch (System.Net.WebException e) { if (e.Response == null) throw new Exception("Googleにつながりませんでした"); r = e.Response; }
+    using (r) using (StreamReader t = new StreamReader(r.GetResponseStream(), Encoding.UTF8)) { string x = t.ReadToEnd(); return x.TrimStart().StartsWith("{") ? Program.Parse(x) : new Dictionary<string, object>(); }
+  }
+  static int GiveG(Dictionary<string, object> r) { string e = Program.Str(r, "error"); if (e != "") return Bad(e, Program.Str(r, "error_description")); r["ev"] = "done"; Program.Say(r); return 0; }
+  static int Google(Dictionary<string, object> c, string op) {
+      string id = Program.Str(c, "client"), sec = Program.Str(c, "secret"), who = "client_id=" + E(id) + (sec == "" ? "" : "&client_secret=" + E(sec));
+      if (op == "g-refresh") return GiveG(Post(GToken, who + "&grant_type=refresh_token&refresh_token=" + E(Program.Str(c, "refresh"))));
+      if (op == "g-revoke") return GiveG(Post(GRevoke, "token=" + E(Program.Str(c, "refresh"))));
+      string ver = Rnd() + Rnd(), state = Rnd(), chal; using (System.Security.Cryptography.SHA256 h = System.Security.Cryptography.SHA256.Create()) chal = Convert.ToBase64String(h.ComputeHash(Encoding.ASCII.GetBytes(ver))).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+      System.Net.Sockets.TcpListener l = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0); l.Start(); string back = "http://127.0.0.1:" + ((System.Net.IPEndPoint)l.LocalEndpoint).Port;
+      string url = GPage + "?response_type=code&access_type=offline&prompt=" + "consent" + "&client_id=" + E(id) + "&redirect_uri=" + E(back) + "&scope=" + E(Program.Str(c, "scope")) + "&state=" + state + "&code_challenge=" + chal + "&code_challenge_method=S256" + (Program.Str(c, "hint") == "" ? "" : "&login_hint=" + E(Program.Str(c, "hint")));
+#if TEST
+      Program.Say(O("ev", "url", "url", url));
+#else
+      Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); Program.Say(O("ev", "open"));
+#endif
+      DateTime end = DateTime.UtcNow.AddMinutes(5); string code = "", err = "";
+      while (code == "" && err == "") {
+        if (DateTime.UtcNow > end) { err = "timeout"; break; } if (!l.Pending()) { Thread.Sleep(100); continue; }
+        using (System.Net.Sockets.TcpClient k = l.AcceptTcpClient()) try {
+          k.ReceiveTimeout = 3000; Stream s = k.GetStream(); StringBuilder q = new StringBuilder(); int b; while (q.Length < 8192 && (b = s.ReadByte()) >= 0 && b != 10) q.Append((char)b);
+          string[] p = q.ToString().Split(' '); Dictionary<string, string> v = new Dictionary<string, string>(); int i = p.Length > 1 ? p[1].IndexOf('?') : -1;
+          if (i >= 0) foreach (string x in p[1].Substring(i + 1).Split('&')) { int j = x.IndexOf('='); if (j > 0) v[x.Substring(0, j)] = Uri.UnescapeDataString(x.Substring(j + 1).Replace('+', ' ')); }
+          bool ok = p[0] == "GET" && v.ContainsKey("state") && v["state"] == state; if (ok) { if (v.ContainsKey("code")) code = v["code"]; else err = v.ContainsKey("error") ? v["error"] : "error"; }
+          byte[] o = Encoding.UTF8.GetBytes("<!DOCTYPE html><html lang=ja><meta charset=utf-8><title>おまかせボタン</title><body style='font:20px/1.7 sans-serif;padding:40px'><p>" + (!ok ? "このページは使えません。" : code != "" ? "許可の手続きが終わりました。このタブを閉じて、おまかせボタンに戻ってください。" : "許可しませんでした。このタブは閉じてかまいません。") + "</p></body></html>");
+          byte[] hd = Encoding.ASCII.GetBytes("HTTP/1.1 " + (ok ? "200 OK" : "400 Bad Request") + "\r\nContent-Type: text/html; charset=utf-8\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nContent-Length: " + o.Length + "\r\nConnection: close\r\n\r\n"); s.Write(hd, 0, hd.Length); s.Write(o, 0, o.Length); s.Flush();
+        } catch (IOException) { }
+      }
+      l.Stop(); if (err != "") { Program.Say(O("ev", "error", "code", err, "text", "")); return 1; }
+      return GiveG(Post(GToken, who + "&grant_type=authorization_code&code=" + E(code) + "&code_verifier=" + ver + "&redirect_uri=" + E(back)));
+  }
+  public static int Run() {
+    try {
+      Dictionary<string, object> c = Program.Parse(new StreamReader(Console.OpenStandardInput(), new UTF8Encoding(false)).ReadLine()); if (Program.Str(c, "op").StartsWith("g-")) return Google(c, Program.Str(c, "op")); string key = Program.Str(c, "key"), page = Program.Str(c, "page");
+      if (Program.Str(c, "op") == "refresh") return Give(key, Program.Str(c, "refresh"), "");
+      System.Net.Sockets.TcpListener l = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0), l6 = null; l.Start(); int port = ((System.Net.IPEndPoint)l.LocalEndpoint).Port;
+      try { l6 = new System.Net.Sockets.TcpListener(System.Net.IPAddress.IPv6Loopback, port); l6.Start(); } catch { l6 = null; }
+      string path = "/" + Rnd(), host = "localhost:" + port, url = "http://" + host + path;
+#if TEST
+      Program.Say(O("ev", "url", "url", url));
+#else
+      Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); Program.Say(O("ev", "open"));
+#endif
+      DateTime end = DateTime.UtcNow.AddMinutes(5); string got = "", access = "";
+      while (got == "") {
+        if (DateTime.UtcNow > end) return Bad("timeout", ""); System.Net.Sockets.TcpListener w = l.Pending() ? l : l6 != null && l6.Pending() ? l6 : null; if (w == null) { Thread.Sleep(50); continue; }
+        using (System.Net.Sockets.TcpClient k = w.AcceptTcpClient()) try {
+          k.ReceiveTimeout = 2000; k.SendTimeout = 5000; Stream s = k.GetStream(); MemoryStream hd = new MemoryStream(); int e = 0;
+          while (e < 4) { int b = s.ReadByte(); if (b < 0 || hd.Length > 16384) throw new IOException(); hd.WriteByte((byte)b); e = (b == (e % 2 == 0 ? 13 : 10)) ? e + 1 : (b == 13 ? 1 : 0); }
+          string[] ls = Encoding.ASCII.GetString(hd.ToArray()).Split(new[] { "\r\n" }, StringSplitOptions.None), q = ls[0].Split(' '); int len = 0; string h = "", from = "";
+          foreach (string x in ls) { int i = x.IndexOf(':'); if (i < 0) continue; string n = x.Substring(0, i).ToLowerInvariant(), v = x.Substring(i + 1).Trim(); if (n == "content-length") int.TryParse(v, out len); else if (n == "host") h = v; else if (n == "origin") from = v; }
+          if (q.Length < 2 || h != host) { Reply(s, "403 Forbidden", "text/plain", "no"); continue; }
+          if (q[0] == "GET" && q[1] == path) { Reply(s, "200 OK", "text/html", page); continue; }
+          if (q[0] != "POST" || q[1] != path + "/done" || from != "http://" + host || len <= 0 || len > 65536) { Reply(s, "404 Not Found", "text/plain", "no"); continue; }
+          byte[] body = new byte[len]; int g = 0; while (g < len) { int n = s.Read(body, g, len - g); if (n <= 0) throw new IOException(); g += n; }
+          Dictionary<string, object> m = Program.Parse(Encoding.UTF8.GetString(body)); access = Program.Str(m, "access"); got = Program.Str(m, "refresh"); Reply(s, "200 OK", "application/json", "{}");
+        } catch (IOException) { } catch (ArgumentException) { }
+      }
+      l.Stop(); if (l6 != null) l6.Stop(); return Give(key, got, access);
+    } catch (Exception e) { return Bad("failed", e.Message); }
   }
 }
