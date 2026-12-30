@@ -179,7 +179,7 @@ html.barm #body{overflow:hidden}html.barm #menu,html.barm #set,html.barm #flow,h
       <div class="row2"><button class="go" id="gcopen">自分専用ページを開く</button><button id="gcread">ダウンロードしたファイルを読む</button><button id="gcclear" hidden>この設定をやめる</button></div>
       <small>作った人のアカウントだけで使えます。ほかの人は、それぞれ自分で作ります。中身は暗号化して置きます。YouTubeを使うときは、同じプロジェクトでYouTube Data API v3も有効にします。</small><div class="row2"><button id="gcapi">APIのページを開く</button></div></details>
     <div id="gatebox"><h3>追加機能を使えるアカウント</h3><label class="k"><input type="checkbox" id="gateon"><span>選んだGoogleアカウントだけが使えるようにする</span></label><textarea id="gatelist" rows="2" aria-label="使えるGoogleアカウント" placeholder="1行に1つ。例：name@gmail.com"></textarea><div class="row2"><button id="gatesave">保存する</button></div><small id="gatemsg"></small></div>
-    <h3>保存している場所</h3><small>クラウド（Googleアカウントごと）：設定、会話、お気に入り、作った機能、コネクター、AIの名前と性格</small><small>このパソコンに残るもの：ログインの印、動かすための部品、マイクラサーバーのワールド</small>
+    <h3>保存している場所</h3><small>クラウド（Googleアカウントごと）：設定、会話、お気に入り、作った機能、コネクター、AIの名前と性格</small><small>このパソコンに残るもの：ログインの印（暗号化）と、動かすための部品だけ</small>
     <div id="vault"><small id="vtext"></small><div id="vform"><label for="vp1">あいことば（12文字以上）</label><input id="vp1" class="u" type="password" autocomplete="off"><div id="vagain"><label for="vp2">もう一度</label><input id="vp2" class="u" type="password" autocomplete="off"><small>あいことばは、だれにも調べられません。忘れると鍵は開けられず、登録し直しになります。</small></div></div><div class="row2"><button class="go" id="vmove">鍵をクラウドに移す</button><button class="go" id="vopen">開く</button><button id="vforget">忘れたので、鍵を消してやり直す</button></div><small id="vmsg" role="status"></small></div>
     <h2>Claudeの道具</h2><small>このチャットのClaudeと同じ道具を、アプリから使えます。「もっと」の「Claudeの道具で頼む」から選びます。Claudeの利用枠を使います。送信・購入・削除などの前には、ここかClaudeの画面で確認します。</small>
     <small id="cicmsg" role="status"></small><div id="ways"></div>
@@ -199,14 +199,15 @@ html.barm #body{overflow:hidden}html.barm #menu,html.barm #set,html.barm #flow,h
     <label class="k"><input type="checkbox" id="sctl"><span>相手からの操作も許可する</span></label>
     <button class="go" id="sstart">画面リモートを始める</button><small id="sharemsg" role="status"></small>
     <small>同じWi-Fiの中で使います。外から使うときは、パソコンとスマホの両方にTailscaleなどのVPNを入れて、100. で始まるアドレスを開きます。カフェなど、ほかの人もいるWi-Fiでは使わないでください。最初にWindowsが聞いてきたら「プライベート ネットワーク」だけを許可します。</small></div>
-  <div id="game" hidden><h2>マイクラサーバー</h2><p>Java版の公式サーバーを、自分で立てます。</p>
-    <div class="mcg"><label>動かす場所<select id="mchost"><option value="pc">このパソコン</option></select></label><label>バージョン<select id="mcver"><option value="">一覧を取ってください</option></select></label><label>メモリ（GB）<select id="mcmem"><option>2</option><option>4</option><option>6</option><option>8</option></select></label><label>ポート<input id="mcport" inputmode="numeric" value="25565"></label></div>
-    <div class="row2"><button id="mclist">バージョンの一覧を取る</button></div>
-    <label class="k"><input type="checkbox" id="mcwl" checked><span>名前を登録した人だけ入れる</span></label>
-    <label class="k"><input type="checkbox" id="mceula"><span>Minecraftの利用規約（EULA）を読んで同意します　<a href="https://www.minecraft.net/eula" target="_blank" rel="noopener">規約を読む</a></span></label>
-    <button class="go" id="mcgo">サーバーを始める</button><small id="mcmsg" role="status"></small>
+  <div id="game" hidden><h2>マイクラサーバー</h2><p>無料のクラウド（FalixNodes）で動かします。このパソコンでは動かさず、ワールドも置きません。</p>
+    <div id="mcold" hidden><small>前にこのパソコンで動かしたサーバーのワールドが残っています。</small><div class="row2"><button id="mcodir">フォルダを開く</button><button id="mcodel">このパソコンから消す</button></div></div>
+    <details id="fxset"><summary>はじめての準備</summary><ol><li>FalixNodesのページを開き、無料のアカウントを作って、サーバーを1つ作ります。種類（Java版・統合版など）はそこで選びます。支払いの登録はしません。</li><li>「API keys」で鍵を作ります。サーバーを見る・電源・コマンドだけを許可します。</li><li>下の欄に鍵を貼って保存し、「サーバーを読みこむ」を押します。</li></ol>
+      <div class="row2"><button id="fxopen">FalixNodesを開く</button></div><label for="fxkey">FalixNodesの鍵</label><input id="fxkey" type="password" autocomplete="off" placeholder="flx_live_…"><div class="row2"><button id="fxsave">鍵を保存（空なら消す）</button></div></details>
+    <div class="row2"><button id="fxlist">サーバーを読みこむ</button></div><label for="fxsrv">使うサーバー</label><select id="fxsrv" class="u"></select>
+    <div class="row2"><button class="go" id="fxstart">始める</button><button id="fxstop">止める（保存する）</button><button id="fxsee">様子を見る</button></div>
+    <small id="mcmsg" role="status"></small><button class="go" id="fxver" hidden>確認のページを開く</button>
     <div id="mclive" hidden><div id="mclog" class="u" tabindex="0" aria-label="サーバーの記録"></div><label for="mcname">入れる人のMinecraftの名前</label><input id="mcname" autocomplete="off"><div class="row2"><button id="mcadd">入れるようにする</button></div><label for="mccmd">サーバーへのコマンド</label><input id="mccmd" autocomplete="off" placeholder="例：say こんにちは"><div class="row2"><button id="mcsend">送る</button></div></div>
-    <small>パソコンの電源が入っている間だけ動きます。離れた友だちと遊ぶには、全員でTailscaleなどのVPNを使います。</small></div>
+    <small>無料なので、最後の人が抜けて10分ほどで止まります。日本から遠い場所で動くので、遅れが出ます。長く使わないと消されることがあるので、大事なワールドはFalixNodesのページでバックアップしてください。13歳からの場合があるので、お子さんは保護者のアカウントで使います。</small></div>
   <div id="dev" hidden>
     <p id="devver" style="margin:4px 0;font-weight:700"></p><h3><label for="devask">新しい機能を頼む</label></h3><textarea id="devask" rows="3" placeholder="例：「もっと」に15分タイマーを足して"></textarea>
     <small>プログラム全体をClaudeに読ませるので、1回でも利用枠を多く使います。できた案は、見て確かめてから入れ替えます。</small>
@@ -525,7 +526,6 @@ html.barm #body{overflow:hidden}html.barm #menu,html.barm #set,html.barm #flow,h
 "Claudeのページで見る・リセットする": ["View or reset on Claude's page","Ver o restablecer en la página de Claude"],
 "Claudeへの頼み方": ["Instructions for Claude","Instrucciones para Claude"],
 "GitHubの鍵": ["GitHub key","Clave de GitHub"],
-"Java版の公式サーバーを、自分で立てます。": ["Run your own official Java Edition server.","Ejecuta tu propio servidor oficial de Java Edition."],
 "Minecraftの利用規約（EULA）を読んで同意します": ["I have read and agree to the Minecraft EULA","He leído y acepto el EULA de Minecraft"],
 "{入力} と書いた所に、ブロックに書いた内容が入ります。": ["What you write in the block replaces {入力}.","Lo que escribas en el bloque sustituye a {入力}."],
 "このブロックがすること": ["What this block does","Qué hace este bloque"],
@@ -536,9 +536,7 @@ html.barm #body{overflow:hidden}html.barm #menu,html.barm #set,html.barm #flow,h
 "サーバーを止める": ["Stop server","Detener servidor"],
 "スマホなどのブラウザから、このパソコンの画面を見たり操作したりします。サーバーを通さず、直接つながります。": ["View or control this PC from a browser on your phone. It connects directly, with no server in between.","Mira o controla este PC desde el navegador del móvil. Se conecta directamente, sin servidor intermedio."],
 "バージョン": ["Version","Versión"],
-"バージョンの一覧を取る": ["Get version list","Obtener lista de versiones"],
 "パスワード": ["Password","Contraseña"],
-"パソコンの電源が入っている間だけ動きます。離れた友だちと遊ぶには、全員でTailscaleなどのVPNを使います。": ["It runs only while this PC is on. To play with friends elsewhere, everyone uses a VPN such as Tailscale.","Solo funciona con este PC encendido. Para jugar a distancia, todos usan una VPN como Tailscale."],
 "ブロックの名前": ["Block name","Nombre del bloque"],
 "ブロックを保存": ["Save block","Guardar bloque"],
 "プログラム全体をClaudeに読ませるので、1回でも利用枠を多く使います。できた案は、見て確かめてから入れ替えます。": ["Claude reads the whole program, so each request uses a lot of your limit. You review the draft before switching.","Claude lee todo el programa, así que cada petición consume mucho límite. Revisas la propuesta antes de cambiar."],
@@ -565,7 +563,6 @@ html.barm #body{overflow:hidden}html.barm #menu,html.barm #set,html.barm #flow,h
 "公開する": ["Publish","Publicar"],
 "動かす": ["Run","Ejecutar"],
 "動かすときに渡す {入力}": ["{入力} to pass when running","{入力} al ejecutar"],
-"動かす場所": ["Where to run","Dónde ejecutar"],
 "同じClaudeアカウントで「おまかせボタン」のページを開いたスマホやPCから、このパソコンに頼めます。会話の一部がクラウドの自分専用の場所に置かれます": ["Send tasks to this PC from any phone or PC with this page open on the same Claude account. Part of the chat is kept in your private cloud space","Pide tareas a este PC desde otro dispositivo con esta página abierta en la misma cuenta de Claude. Parte del chat se guarda en tu espacio privado en la nube"],
 "同じWi-Fiの中で使います。外から使うときは、パソコンとスマホの両方にTailscaleなどのVPNを入れて、100. で始まるアドレスを開きます。カフェなど、ほかの人もいるWi-Fiでは使わないでください。最初にWindowsが聞いてきたら「プライベート ネットワーク」だけを許可します。": ["Use it on the same Wi-Fi. From outside, install a VPN such as Tailscale on both devices and open the address starting with 100. Do not use it on shared Wi-Fi such as cafés. If Windows asks the first time, allow only \"Private networks\".","Úsalo en la misma red Wi-Fi. Desde fuera, instala una VPN como Tailscale en ambos dispositivos y abre la dirección que empieza por 100. No lo uses en redes compartidas como cafeterías. Si Windows pregunta, permite solo \"Redes privadas\"."],
 "名前を登録した人だけ入れる": ["Only registered players can join","Solo entran jugadores registrados"],
@@ -599,7 +596,6 @@ html.barm #body{overflow:hidden}html.barm #menu,html.barm #set,html.barm #flow,h
 "{0}分": ["{0} min","{0} min"],
 "年末の2倍期間（あと{0}）。対象の有料プランでは、減り方が半分になります": ["Year-end 2x period ({0} left). On eligible paid plans, usage counts at half","Periodo 2x de fin de año (quedan {0}). En los planes de pago incluidos, el uso cuenta la mitad"],
 "パソコンとスマホ": ["PC and phone","PC y móvil"],
-"マイクラサーバーが動いているため閉じることができません。先に止めてください。": ["Can't close while the Minecraft server is running. Stop it first.","No se puede cerrar con el servidor de Minecraft activo. Deténlo primero."],
 "左のブロックを押すか、引っぱって入れてください。": ["Click a block on the left, or drag it in.","Pulsa un bloque de la izquierda o arrástralo."],
 "保存しました。「もっと」の「つくった機能」からも動かせます。": ["Saved. You can also run it from \"More\" > \"My features\".","Guardado. También puedes ejecutarla desde \"Más\" > \"Mis funciones\"."],
 "自分のGoogleドライブに1つのファイルで保存します。Claudeを動かすアカウントとは別の、データの置き場です。": ["Saved as one file in your Google Drive. This is only where data is kept, separate from the account that runs Claude.","Se guarda como un archivo en tu Google Drive. Solo es el lugar de los datos, aparte de la cuenta que usa Claude."],
@@ -744,8 +740,8 @@ html.barm #body{overflow:hidden}html.barm #menu,html.barm #set,html.barm #flow,h
 "初めは「許可しますか」と聞かれるので、許可します。始まらないときは、Claudeの画面で許可を待っていないか見ます。": ["The first time you are asked for permission; allow it. If nothing starts, check Claude for a pending approval.","La primera vez se pide permiso; acéptalo. Si no empieza, mira si Claude espera tu aprobación."],
 "保存している場所": ["Where data is kept","Dónde se guardan los datos"],
 "クラウド（Googleアカウントごと）：設定、会話、お気に入り、作った機能、コネクター、AIの名前と性格": ["Cloud (per Google account): settings, chats, favorites, features, connectors, AI name and personality","Nube (por cuenta de Google): ajustes, chats, favoritos, funciones, conectores, nombre y carácter de la IA"],
-"このパソコンに残るもの：ログインの印、動かすための部品、マイクラサーバーのワールド": ["Stays on this computer: sign-in token, program parts, Minecraft server worlds","Queda en este equipo: sesión, piezas del programa, mundos de Minecraft"],
-"鍵（GitHub・他のAI・コネクター）は、今はこのパソコンに暗号化して置いています。あいことばを決めると、暗号化してクラウドに移し、このパソコンからは消します。": ["Keys are now encrypted on this computer. Set a passphrase to encrypt them, move them to the cloud and remove them from here.","Las claves están cifradas en este equipo. Elige una frase para cifrarlas, moverlas a la nube y borrarlas de aquí."],
+"このパソコンに残るもの：ログインの印（暗号化）と、動かすための部品だけ": ["Stays on this computer: only the sign-in token (encrypted) and program parts","Queda en este equipo: solo la sesión (cifrada) y piezas del programa"],
+"鍵（GitHub・他のAI・コネクター・マイクラ）は、今はこのパソコンに暗号化して置いています。あいことばを決めると、暗号化してクラウドに移し、このパソコンからは消します。": ["Keys are now encrypted on this computer. Set a passphrase to encrypt them, move them to the cloud and remove them from here.","Las claves están cifradas en este equipo. Elige una frase para cifrarlas, moverlas a la nube y borrarlas de aquí."],
 "鍵はクラウドにあります。使うには、あいことばを入れてください。": ["Your keys are in the cloud. Enter the passphrase to use them.","Tus claves están en la nube. Escribe la frase para usarlas."],
 "鍵はクラウドにあり、使える状態です。アプリを閉じると、また閉まります。": ["Your keys are in the cloud and unlocked. They lock again when the app closes.","Tus claves están en la nube y desbloqueadas. Se bloquean al cerrar la app."],
 "あいことば（12文字以上）": ["Passphrase (12+ characters)","Frase (12+ caracteres)"],
@@ -754,17 +750,33 @@ html.barm #body{overflow:hidden}html.barm #menu,html.barm #set,html.barm #flow,h
 "鍵をクラウドに移す": ["Move keys to the cloud","Mover claves a la nube"],
 "開く": ["Open","Abrir"],
 "忘れたので、鍵を消してやり直す": ["Forgot it: delete keys and start over","La olvidé: borrar claves y empezar de nuevo"],
-"鍵を使えるようになりました。": ["Your keys are ready.","Tus claves están listas."]}</script>
+"鍵を使えるようになりました。": ["Your keys are ready.","Tus claves están listas."],
+"無料のクラウド（FalixNodes）で動かします。このパソコンでは動かさず、ワールドも置きません。": ["Runs on a free cloud (FalixNodes). Nothing runs or is stored on this computer.","Funciona en una nube gratuita (FalixNodes). Nada se ejecuta ni se guarda en este equipo."],
+"FalixNodesのページを開き、無料のアカウントを作って、サーバーを1つ作ります。種類（Java版・統合版など）はそこで選びます。支払いの登録はしません。": ["Open FalixNodes, make a free account and create one server there. Choose the edition there. Do not add a payment method.","Abre FalixNodes, crea una cuenta gratis y un servidor. Elige allí la edición. No añadas ningún pago."],
+"「API keys」で鍵を作ります。サーバーを見る・電源・コマンドだけを許可します。": ["Create a key under \"API keys\". Allow only viewing servers, power and commands.","Crea una clave en \"API keys\". Permite solo ver servidores, encendido y comandos."],
+"下の欄に鍵を貼って保存し、「サーバーを読みこむ」を押します。": ["Paste the key below, save it and press \"Load servers\".","Pega la clave abajo, guárdala y pulsa \"Cargar servidores\"."],
+"FalixNodesを開く": ["Open FalixNodes","Abrir FalixNodes"],
+"FalixNodesの鍵": ["FalixNodes key","Clave de FalixNodes"],
+"サーバーを読みこむ": ["Load servers","Cargar servidores"],
+"使うサーバー": ["Server to use","Servidor a usar"],
+"始める": ["Start","Iniciar"],
+"止める（保存する）": ["Stop (saves)","Detener (guarda)"],
+"様子を見る": ["Refresh","Actualizar"],
+"確認のページを開く": ["Open verification page","Abrir página de verificación"],
+"無料なので、最後の人が抜けて10分ほどで止まります。日本から遠い場所で動くので、遅れが出ます。長く使わないと消されることがあるので、大事なワールドはFalixNodesのページでバックアップしてください。13歳からの場合があるので、お子さんは保護者のアカウントで使います。": ["Because it is free, it stops about 10 minutes after the last player leaves. It runs far from Japan, so expect lag. Long-unused servers may be deleted, so back up important worlds on FalixNodes. There may be a minimum age of 13; children should use a parent's account.","Al ser gratis, se detiene unos 10 minutos después de salir el último jugador. Está lejos de Japón y habrá retraso. Los servidores sin uso pueden borrarse: haz copias en FalixNodes. Puede haber una edad mínima de 13 años; los niños deben usar la cuenta de sus padres."],
+"前にこのパソコンで動かしたサーバーのワールドが残っています。": ["Worlds from a server you ran on this computer are still here.","Quedan mundos de un servidor que usaste en este equipo."],
+"フォルダを開く": ["Open folder","Abrir carpeta"],
+"このパソコンから消す": ["Delete from this computer","Borrar de este equipo"]}</script>
 <script type="module">
 const $=i=>document.getElementById(i), sleep=ms=>new Promise(r=>setTimeout(r,ms)), root=document.documentElement;
 const VNAME=v=>'Version 1.'+v;
-const APP=14; // 番号。画面では Version 1.7 のように見せる。GitHubの version.json の v と同じにする
+const APP=15; // 番号。画面では Version 1.7 のように見せる。GitHubの version.json の v と同じにする
 const SUM='0000000000000000000000000000000000000000000000000000000000000000'; // もとのプログラムが変わっていないかを確かめる印
 const FB0={apiKey:'AIzaSyCs6U0DG1rdKtAUJ8x6ee8oq5U0yaFTrrk',authDomain:'omakase-button.firebaseapp.com',projectId:'omakase-button',appId:'1:692518960819:web:417037aff9faddefba3ac6'}; // おまかせボタン専用のFirebaseの公開用の設定。入れておくと、使う人は準備なしでログインできる
 let FB=FB0;
 const HUB='https://raw.githubusercontent.com/328daijo-nekoAI/omakase-button/main/';
 const DIR='~/AppData/Local/OmakaseButton', WINOPT={frame:false,transparent:true,alwaysOnTop:true,dragHeight:0,hasShadow:false,resizable:false,maximizable:false,fullscreenable:false,width:560,height:700};
-let cfg={ainame:'',aichar:'',myname:'',prof:false,autopub:true,trg:{},vault:'',conns:[],brain:'claude',blocks:[],mc:{ver:'',port:25565,mem:2,wl:true},where:'screen',display:'',side:'right',auto:true,read:false,every:false,real:false,plan:false,max:30,model:'',effort:'',setmode:'close',after:'open',trace:false,bg:false,remote:false,cli:false,autoup:'on',ext:{kind:'groq',model:'',url:''},flows:[],use:null,to:'cloud',style:'bar',barpos:'top',pins:[],recipes:[],lang:'ja',theme:'auto',zoom:'1',corner:'bottom_right',think:'default',rate:'1',eco:true,deny:[],keep:true,favs:['メモ帳を開いて今日のやることリストを書いて','YouTubeを開いて']};
+let cfg={ainame:'',aichar:'',myname:'',prof:false,autopub:true,trg:{},vault:'',conns:[],brain:'claude',blocks:[],fx:{id:'',name:''},where:'screen',display:'',side:'right',auto:true,read:false,every:false,real:false,plan:false,max:30,model:'',effort:'',setmode:'close',after:'open',trace:false,bg:false,remote:false,cli:false,autoup:'on',ext:{kind:'groq',model:'',url:''},flows:[],use:null,to:'cloud',style:'bar',barpos:'top',pins:[],recipes:[],lang:'ja',theme:'auto',zoom:'1',corner:'bottom_right',think:'default',rate:'1',eco:true,deny:[],keep:true,favs:['メモ帳を開いて今日のやることリストを書いて','YouTubeを開いて']};
 const DEF=structuredClone(cfg);
 let gate={on:true,owner:false,ok:false},legacy=null,fsOk=false,dirty=false,sT=0,upd='',pcs={},pcId='pc',last9='',again9=false,acct=null,now=null,insAt=null,desk=null,sample=null,H=null,home='',talk=[],running=false,ctl=null,queue=[],mini=false,floating=false,web=false,db=null,uid='',cloudOk=false,mcp=null,handFile='',ctx='',last=null,pinning=false,hold=0,shows=[],idle=0;
 const SIDES=[['left','左半分'],['right','右半分'],['full','全体']];
@@ -816,7 +828,7 @@ function view(v){if((v==='flow'||v==='dev')&&!may()){v='conn';$('gmsg').textCont
   root.classList.toggle('menuing',v!=='main'&&v!=='set'&&v!=='hello');root.classList.toggle('studio',v==='flow');if(v==='set')readLimits();if(v==='conn'){drawConn();if(acct&&!fsOk&&!again9&&!running){again9=true;enter(true).then(()=>{drawConn();drawSeg();$('gmsg').textContent=ruleMsg||'保存したデータを読みこみました。'},e=>{$('gmsg').textContent=e.message}).finally(()=>{again9=false})}}if(v==='remote')drawShare();if(v==='game'){drawMc();if(!$('mcver').value)mcVersions().catch(e=>{$('mcmsg').textContent=e.message})}$('main').style.display=v==='main'?'contents':'none';$('main').hidden=v!=='main';$('tabs').hidden=v==='hello';
   for(const[id,k]of[['t-main','main'],['t-menu','menu'],['t-flow','flow'],['t-dev','dev'],['t-conn','conn'],['gear','set']])$(id).setAttribute('aria-pressed',v===k);if(v==='menu')drawTools();if(v==='flow')drawFlow()}
 function drawFavs(){$('favs').replaceChildren(...cfg.favs.map(f=>{const b=document.createElement('button');b.textContent=f;b.title=f;b.onclick=()=>submit(f);return b}),...(web?cfg.flows.map(f=>el('button',{textContent:f.name.slice(1),title:f.title,onclick:()=>submit(f.name)})):[]))}
-const LOCAL=['mc','remote','cli','bg','use','to','style','barpos','notes','seen','tried','display','deny','where','corner','zoom'];
+const LOCAL=['remote','cli','bg','use','to','style','barpos','notes','seen','tried','display','deny','where','corner','zoom'];
 let saveQ=Promise.resolve();
 function save(){dirty=true;clearTimeout(sT);if(!web&&acct&&fsOk)sT=setTimeout(()=>flush().catch(e=>{console.error(e);say(e.message||'保存できませんでした。','e')}),3000);return Promise.resolve()}
 function take(o){if(!o)return;const{talk:t,...c}=o;for(const k of LOCAL)if(k in c&&web)delete c[k];Object.assign(cfg,c);if(Array.isArray(t))talk=t.map(String)}
@@ -933,7 +945,7 @@ async function update(){
 async function install(html,v,notes,m){ // 形を確かめてから入れ替える。入れ替わると、アプリは自動で開き直る
   if(!(v>APP)||!await sound(html,v))throw new Say('受け取ったデータが正しくないので、入れ替えませんでした。');
   const self=await window.claude.use('artifact');if(!self?.publish)throw new Say('この画面からは入れ替えられません。インストールしたアプリで押してください。');
-  if(running)throw new Say('AIが動いているため閉じることができません。');if(mcP)throw new Say('マイクラサーバーが動いているため閉じることができません。先に止めてください。');
+  if(running)throw new Say('AIが動いているため閉じることができません。');
   m.textContent=`${VNAME(v)}が見つかりました。設定を控えて、入れ替えています…`;
   cfg.tried=v;cfg.notes=(Array.isArray(notes)?notes:[]).slice(0,12).map(String);save();await flush();
   try{await self.publish(html)}catch(e){cfg.tried=0;save();if(e?.code==='conflict')throw new Say('ちょうど別の更新がありました。少し待って、もう一度押してください。');throw e}
@@ -1374,7 +1386,7 @@ $('ghsave').onclick=async()=>{const k=$('ghkey').value.trim();$('ghkey').value='
 let pendingUp=false;
 async function watchUpdate(){if(cfg.autoup==='off'||!desk?.fs||running)return;try{const n=JSON.parse(new TextDecoder().decode(await fromHub('version.json')));if(Number(n.v)>APP){$('newver').hidden=false;$('newver').textContent=`${VNAME(Number(n.v))}に更新`;fit()}}catch{}}
 $('newver').onclick=()=>{if(running){pendingUp=true;tell('AIが動いているため閉じることができません。終わったら更新します。');return}view('set');size(false);update()};
-$('restart').onclick=()=>{if(running){$('updmsg').textContent='AIが動いているため閉じることができません。';return}if(mcP){$('updmsg').textContent='マイクラサーバーが動いているため閉じることができません。先に止めてください。';return}save();flush().then(()=>location.reload(),e=>{$('updmsg').textContent=e.message})};
+$('restart').onclick=()=>{if(running){$('updmsg').textContent='AIが動いているため閉じることができません。';return}save();flush().then(()=>location.reload(),e=>{$('updmsg').textContent=e.message})};
 
 /* ---- アプリ画面リモート ---- 同じClaudeアカウントのスマホや別のパソコンから、このアプリを使う */
 const RS=()=>db.doc(`data/users/${uid}/remote_state`),RC=()=>db.doc(`data/users/${uid}/remote_cmd`);
@@ -1460,7 +1472,7 @@ function drawSide(){const s=$('pal');s.replaceChildren(...Object.entries(OPS).ma
   $('mylist').replaceChildren(...cfg.blocks.map(b=>el('button',{className:'u',textContent:'✎ '+b.name,onclick:()=>openBlock(b)})))}
 function putBlock(k,at){if(edText)return void($('flowmsg').textContent='「ブロックで見る」に戻すと足せます。');if(!ed)ed={name:'/新しい機能',title:'',body:[]};at=at||insAt||{list:ed.body,i:ed.body.length};const[op,cn]=k.split('|'),v=opInfo(op),n={op,arg:cn?cn+' {入力}':v[1]};if(v[3])n.kids=[];at.list.splice(at.i,0,n);insAt={list:at.list,i:at.i+1};drawFlow()}
 function openBlock(b){bEdit=b||null;$('bform').hidden=false;$('bname').value=b?.name||'';$('bkind').value=b?.kind||'claude';$('bprompt').value=b?.prompt||'';$('bdel').hidden=!b;$('bname').focus()}
-$('bnew').onclick=()=>openBlock();$('mclist').onclick=()=>mcVersions().catch(e=>{$('mcmsg').textContent=e.message});$('bcancel').onclick=()=>{$('bform').hidden=true};$('palbtn').onclick=()=>$('pal').classList.toggle('show');
+$('bnew').onclick=()=>openBlock();$('bcancel').onclick=()=>{$('bform').hidden=true};$('palbtn').onclick=()=>$('pal').classList.toggle('show');
 $('bsave').onclick=()=>{const n=$('bname').value.replace(/[\s　\/#{}]/g,'').slice(0,12),p=$('bprompt').value.trim(),m=$('flowmsg');if(!n||!p){m.textContent='ブロックの名前と、頼む内容を書いてください。';return}
   if(OPS[n]||['でなければ','終わり'].includes(n)||(cfg.blocks.some(b=>b.name===n)&&bEdit?.name!==n)){m.textContent=`「${n}」はもう使われている名前です。`;return}
   cfg.blocks=[...cfg.blocks.filter(b=>b!==bEdit),{name:n,kind:$('bkind').value,prompt:p.slice(0,4000)}].slice(-60);save();$('bform').hidden=true;m.textContent=`「${n}」を左の一覧に入れました。`;drawFlow()};
@@ -1707,7 +1719,7 @@ $('cainew').onclick=async()=>{if(mkBusy)return;const c=mk?.conn;if(c?.auth==='ke
 $('caipub').onchange=()=>{cfg.autopub=$('caipub').checked;save()};
 /* ---- 鍵の置き場所の画面 ---- */
 $('ways').replaceChildren(...Object.entries(WAYS).map(([k,W])=>el('div',{className:'cn'},el('b',{textContent:W.t}),el('small',{textContent:W.d}),el('div',{className:'row2'},el('button',{textContent:'使えるか調べる',id:'way-'+k,onclick:()=>wayTest(k)})))));
-let vSure=0;function drawVault(){const on=!!cfg.vault,open=on&&!!V;$('vault').hidden=!acct||!fsOk;$('vtext').textContent=!on?'鍵（GitHub・他のAI・コネクター）は、今はこのパソコンに暗号化して置いています。あいことばを決めると、暗号化してクラウドに移し、このパソコンからは消します。':open?'鍵はクラウドにあり、使える状態です。アプリを閉じると、また閉まります。':'鍵はクラウドにあります。使うには、あいことばを入れてください。';$('vform').hidden=open;$('vagain').hidden=on;$('vmove').hidden=on;$('vopen').hidden=!on||open;$('vforget').hidden=!on||open}
+let vSure=0;function drawVault(){const on=!!cfg.vault,open=on&&!!V;$('vault').hidden=!acct||!fsOk;$('vtext').textContent=!on?'鍵（GitHub・他のAI・コネクター・マイクラ）は、今はこのパソコンに暗号化して置いています。あいことばを決めると、暗号化してクラウドに移し、このパソコンからは消します。':open?'鍵はクラウドにあり、使える状態です。アプリを閉じると、また閉まります。':'鍵はクラウドにあります。使うには、あいことばを入れてください。';$('vform').hidden=open;$('vagain').hidden=on;$('vmove').hidden=on;$('vopen').hidden=!on||open;$('vforget').hidden=!on||open}
 const vDo=f=>async()=>{const m=$('vmsg'),a=$('vp1').value,b=$('vp2').value;for(const x of['vmove','vopen','vforget'])$(x).disabled=true;try{m.textContent='少し待ってください…';m.textContent=await f(a,b);$('vp1').value=$('vp2').value=''}catch(e){m.textContent=e?.message||MSG[e?.code]||'うまくいきませんでした。'}finally{for(const x of['vmove','vopen','vforget'])$(x).disabled=false;drawConn()}};
 $('vmove').onclick=vDo(async(a,b)=>{if(a!==b)throw new Say('2つの欄のあいことばが違います。');const n=await vMove(a);return`鍵${n}個をクラウドに移し、このパソコンからは消しました。あいことばを忘れないようにしてください。`});
 $('vopen').onclick=vDo(async a=>{await vOpen(a);return'鍵を使えるようになりました。'});
@@ -1749,36 +1761,42 @@ async function shareCmd(a){const tellMe=t=>{if(cliJob)(cliJob.extra??=[]).push(t
     tellMe($('sharemsg').textContent);if(cliJob&&sp){tellMe('パスワード：'+$('spass').value);tellMe(sAsk?`「${sAsk.name}」（${sAsk.ip}）が待っています。omakase /画面リモート 許可　または　断る`:'相手がつないだら、omakase /画面リモート で確かめて、omakase /画面リモート 許可 で始まります。')}}
   catch(e){tellMe(e.message||'うまくいきませんでした。')}return true}
 
-/* ---- マイクラサーバー ---- 今は自分のパソコンで動かす。よい置き場が見つかったら HOSTS に足して切りかえる */
-const MC=()=>DIR+'/mc',W=()=>home+'\\AppData\\Local\\OmakaseButton\\mc';
-const HOSTS={pc:{name:'このパソコン',start:startMc}};
-let mcP=null,mcLog=[],mcReady=false;
-const mcSay=t=>{mcLog.push(t);if(mcLog.length>200)mcLog.shift();$('mclog').textContent=mcLog.slice(-60).join('\n');$('mclog').scrollTop=1e9};
-async function mcVersions(){const m=$('mcmsg');m.textContent='公式の一覧を取っています…';const r=await net('https://piston-meta.mojang.com/mc/game/version_manifest_v2.json',{max:30});const l=(r.json?.versions||[]).filter(v=>v.type==='release').slice(0,40);if(!l.length)throw new Say('Minecraftの公式の一覧を取れませんでした。');
-  $('mcver').replaceChildren(...l.map(v=>{const o=el('option',{value:v.id,textContent:v.id});o._u=v.url;return o}));if(cfg.mc.ver&&l.some(v=>v.id===cfg.mc.ver))$('mcver').value=cfg.mc.ver;m.textContent=''}
-async function findJava(need){const c=['java'],add=async(d,f)=>{try{for(const x of await desk.fs.readdir(d))if(x.isDirectory)c.push(f(d.replace(/^~/,home).replace(/\//g,'\\')+'\\'+x.name))}catch{}};
-  for(const d of['~/.jdks','C:/Program Files/Java','C:/Program Files/Eclipse Adoptium','C:/Program Files/Microsoft','C:/Program Files/Zulu'])await add(d,x=>x+'\\bin\\java.exe');
-  for(const b of['~/curseforge/minecraft/Install/runtime','~/AppData/Roaming/.minecraft/runtime'])try{for(const x of await desk.fs.readdir(b))if(x.isDirectory)c.push(`${b.replace(/^~/,home).replace(/\//g,'\\')}\\${x.name}\\windows-x64\\${x.name}\\bin\\java.exe`)}catch{}
-  const ok=[];for(const j of c)try{let o='';const p=desk.childProcess.spawn(j,['-version']);p.stdout.on('data',x=>o+=x);p.stderr.on('data',x=>o+=x);await within(new Promise((r,k)=>{p.on('exit',r);p.on('error',k)}),8000);const v=o.match(/version "(?:1\.)?(\d+)/);if(v&&+v[1]>=need)ok.push([+v[1],j])}catch{}
-  ok.sort((a,b)=>a[0]-b[0]);return ok[0]?.[1]||''}
-async function startMc(){const m=$('mcmsg'),o=$('mcver').selectedOptions[0];if(!o)throw new Say('先にバージョンを選んでください。');if(!$('mceula').checked)throw new Say('Minecraftの利用規約（EULA）を読んで、同意の印を付けてください。');
-  const ver=o.value,d=`${MC()}/${ver}`,w=`${W()}\\${ver}`;m.textContent='準備しています…';const j=await net(o._u,{max:30}),s=j.json?.downloads?.server,need=Number(j.json?.javaVersion?.majorVersion)||21;if(!s)throw new Say('このバージョンのサーバーは配られていません。');
-  const u=new URL(s.url);if(u.protocol!=='https:'||!/\.mojang\.com$/.test(u.hostname))throw new Say('公式ではないアドレスだったので止めました。');
-  const java=await findJava(need);if(!java)throw new Say(`Java ${need}以上が見つかりません。入れてから、もう一度押してください。`);await desk.fs.mkdir(d,{recursive:true});
-  const sum=async()=>{let t='';const p=desk.childProcess.spawn('C:\\Windows\\System32\\certutil.exe',['-hashfile',w+'\\server.jar','SHA1']);p.stdout.on('data',c=>t+=c);await new Promise((r,k)=>{p.on('exit',r);p.on('error',k)});return(t.toLowerCase().match(/\b[0-9a-f]{40}\b/)||[''])[0]};
-  if(!await desk.fs.exists(d+'/server.jar')||await sum()!==s.sha1){m.textContent=`公式のサーバーを受け取っています（約${Math.round(s.size/1048576)}MB）…`;const p=desk.childProcess.spawn('C:\\Windows\\System32\\curl.exe',['-fsS','--proto','=https','--max-time','900','-o',w+'\\server.jar',u.href]);const c=await new Promise((r,k)=>{p.on('exit',r);p.on('error',k)});if(c!==0||await sum()!==s.sha1){await desk.fs.rm(d+'/server.jar',{force:true}).catch(()=>{});throw new Say('受け取ったファイルが公式のものと違ったので消しました。もう一度押してください。')}}
-  await desk.fs.writeFile(d+'/eula.txt','eula=true\n','utf8');const P=d+'/server.properties';let t='';try{t=await desk.fs.readFile(P,'utf8')}catch{}const port=Math.min(65535,Math.max(1024,+$('mcport').value||25565)),set=(k,v)=>{const x=new RegExp(`^${k.replace(/[-.]/g,'\\$&')}=.*$`,'m');t=x.test(t)?t.replace(x,`${k}=${v}`):t+`${k}=${v}\n`};
-  set('server-port',port);set('online-mode','true');set('white-list',$('mcwl').checked);set('enforce-whitelist',$('mcwl').checked);await desk.fs.writeFile(P,t,'utf8');cfg.mc={ver,port,mem:+$('mcmem').value||2,wl:$('mcwl').checked,eula:true};save();
-  mcLog=[];mcReady=false;m.textContent='起動しています…';const p=mcP=desk.childProcess.spawn(java,[`-Xmx${cfg.mc.mem}G`,'-Dfile.encoding=UTF-8','-jar',w+'\\server.jar','nogui'],{cwd:w});let b='';const on=c=>{b+=c;const L=b.split(/\r?\n/);b=L.pop();for(const l of L){mcSay(l);if(/Done \(/.test(l)){mcReady=true;mcInfo(port)}}};p.stdout.on('data',on);p.stderr.on('data',on);
-  p.on('error',e=>{mcP=null;m.textContent=e.message;drawMc()});p.on('exit',c=>{mcP=null;m.textContent=mcReady?'サーバーを止めました。ワールドは残っています。':`起動できませんでした（${c}）。下の記録を見てください。`;mcReady=false;drawMc()});drawMc()}
-async function mcInfo(port){let ip='';try{const r=await desk.childProcess.exec('ipconfig',{timeout:8000});ip=(r.stdout.match(/\b(?:192\.168|10|172\.(?:1[6-9]|2\d|3[01]))(?:\.\d+)+\b/g)||[]).filter(x=>!/\.1$/.test(x)).slice(0,2).join(' または ')}catch{}
-  $('mcmsg').textContent=`動いています。\n自分：localhost${port===25565?'':':'+port}\n同じWi-Fiの友だち：${ip||'（アドレスを取れませんでした）'}${port===25565?'':':'+port}`}
-function drawMc(){$('mcgo').textContent=mcP?'サーバーを止める':'サーバーを始める';for(const i of['mcver','mcport','mcmem','mcwl','mceula'])$(i).disabled=!!mcP;$('mclive').hidden=!mcP&&!mcLog.length}
-const mcCmd=c=>mcP?.stdin.write(c.replace(/[\r\n]/g,' ')+'\n').catch(console.error);
-$('mcgo').onclick=()=>{if(mcP){$('mcmsg').textContent='ワールドを保存して止めています…';return mcCmd('stop')}HOSTS[$('mchost').value].start().catch(e=>{$('mcmsg').textContent=e.message||'うまくいきませんでした。';drawMc()})};
-$('mcadd').onclick=()=>{const n=$('mcname').value.trim();if(!/^\w{3,16}$/.test(n)){$('mcmsg').textContent='Minecraftの名前を、半角で正しく書いてください。';return}if(!mcP){$('mcmsg').textContent='サーバーが動いているときに押してください。';return}mcCmd('whitelist add '+n);$('mcname').value=''};
-$('mcsend').onclick=()=>{const c=$('mccmd').value.trim();if(c){mcSay('> '+c);mcCmd(c);$('mccmd').value=''}};
-
+/* ---- マイクラサーバー ---- 無料のクラウド（FalixNodes）を、公式の窓口（API v2）で動かす。このパソコンでは動かさない */
+const FX='https://client.falixnodes.net/api/v2',FXSITE='https://client.falixnodes.net/';let fxUrl='',fxT=0,fxBusy=false,fxField='command',fxAddr='';
+async function fx(path,o={}){const key=await getKey('falix');if(!key)throw new Say('先に「はじめての準備」で、FalixNodesの鍵を保存してください。');
+  const x=await net(FX+path,{key,max:30,...o}),e=x.json?.error||{};fxUrl='';if(x.status>=200&&x.status<300)return x.json?.data??x.json;
+  const code=String(e.code||''),err=t=>Object.assign(new Say(t),{fx:code,status:x.status});
+  if(/^(verification_required|approval_required|approval_pending)$/.test(code)){try{const u=new URL(e.action_url);if(u.protocol==='https:'&&/(^|\.)falixnodes\.net$/.test(u.hostname))fxUrl=u.href}catch{}throw err('FalixNodesの確認が必要です。下のボタンでページを開いて確認を済ませ、5分以内にもう一度押してください。')}
+  if(x.status===401)throw err('FalixNodesの鍵が正しくありません。作り直して、保存し直してください。');if(x.status===403)throw err('この鍵では許可されていない操作です。鍵の許可（見る・電源・コマンド）を確かめてください。');
+  if(x.status===404)throw err('サーバーが見つかりません。「サーバーを読みこむ」を押してください。');if(x.status===429)throw err('混み合っています。1分ほど待ってから、もう一度押してください。');
+  if(x.status===409)throw err('今はその操作ができません。準備中か、ほかの操作の途中です：'+String(e.message||'').slice(0,160));throw err(`FalixNodesに断られました（${x.status}）：${String(e.message||x.text).slice(0,200)}`)}
+const fxId=()=>{const n=String(cfg.fx?.id||'');if(!/^\d+$/.test(n))throw new Say('「サーバーを読みこむ」を押して、使うサーバーを選んでください。');return'/servers/'+n};
+/* 返事のどこかにあるアドレスとポートを探す */
+function fxFind(o,d=0){if(!o||typeof o!=='object'||d>5)return'';if(!Array.isArray(o)){const h=[o.hostname,o.domain,o.alias,o.ip_alias,o.address,o.ip].find(x=>typeof x==='string'&&/^[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?$/i.test(x)&&!/^(0\.0\.0\.0|127\.|10\.|192\.168\.)/.test(x));if(h)return h.includes(':')||!o.port?h:`${h}:${o.port}`}for(const v of Object.values(o)){const a=fxFind(v,d+1);if(a)return a}return''}
+const FXST={running:'動いています。',online:'動いています。',starting:'起動しています…',stopping:'ワールドを保存して止めています…',offline:'止まっています。',stopped:'止まっています。',installing:'準備中です。',queued:'順番を待っています。'};
+async function fxLook(){const p=fxId(),s=await fx(p+'/status'),st=String(s?.state||s?.status||'');let t=FXST[st]||st||'様子がわかりませんでした。';
+  if(st==='offline'||st==='starting'||!st){const q=await fx(p+'/console/queue-status').catch(()=>null);if(q?.queued)t=`順番を待っています${Number.isFinite(q.position)?`（${q.position}番目）`:''}。`}
+  if(!fxAddr)fxAddr=fxFind(s)||fxFind(await fx(p).catch(()=>null))||fxFind(await fx(p+'/allocations').catch(()=>null));
+  $('mcmsg').textContent=t+(fxAddr?`\n入るときのアドレス：${fxAddr}`:'\nアドレスはFalixNodesのページで見られます。');$('fxver').hidden=true;
+  const l=await fx(p+'/console/log?lines=40').catch(()=>null),L=Array.isArray(l?.lines)?l.lines.map(x=>typeof x==='string'?x:String(x?.message??x?.line??'')):[];$('mclive').hidden=!/running|online|starting/.test(st)&&!L.length;$('mclog').textContent=L.join('\n');$('mclog').scrollTop=1e9;return st}
+const fxDo=f=>async()=>{if(fxBusy)return;fxBusy=true;const b=['fxlist','fxstart','fxstop','fxsee','mcadd','mcsend'];for(const x of b)$(x).disabled=true;$('mcmsg').textContent='少し待ってください…';$('fxver').hidden=true;try{need();await f()}catch(e){$('mcmsg').textContent=e?.message||'うまくいきませんでした。';$('fxver').hidden=!fxUrl;if(!cfg.fx?.id)$('fxset').open=true}finally{fxBusy=false;for(const x of b)$(x).disabled=false}};
+async function fxPower(signal){await fx(fxId()+'/power',{method:'POST',body:{signal}});$('mcmsg').textContent=signal==='start'?'起動を頼みました。':'ワールドを保存して止めています…'}
+async function fxCmd(t){t=t.replace(/[\r\n]+/g,' ').trim().slice(0,500);if(!t)throw new Say('コマンドを書いてください。');const go=()=>fx(fxId()+'/commands',{method:'POST',body:{[fxField]:t}});
+  try{await go()}catch(e){if(![400,422].includes(e.status))throw e; // 項目の名前が違ったら、公式の仕様書で確かめて1回だけやり直す
+    const S=(await net(FX+'/openapi.json',{max:60})).json,at=x=>x?.$ref?at(x.$ref.slice(2).split('/').reduce((o,k)=>o?.[k],S)):x,q=at(at(S?.paths?.['/servers/{server_id}/commands']?.post?.requestBody)?.content?.['application/json']?.schema),n=(q?.required||[]).find(k=>at(q.properties?.[k])?.type==='string')||'';if(!/^\w{1,30}$/.test(n)||n===fxField)throw e;fxField=n;await go()}
+  $('mcmsg').textContent='送りました。';setTimeout(()=>{if(!fxBusy&&!$('game').hidden)fxLook().catch(()=>{})},2500)}
+function fxTick(){clearInterval(fxT);fxT=setInterval(()=>{if($('game').hidden)return clearInterval(fxT);if(!fxBusy&&!fxUrl&&cfg.fx?.id&&(!cfg.vault||V))fxLook().catch(e=>{$('mcmsg').textContent=e.message;clearInterval(fxT)})},20000)}
+function drawMc(){const c=cfg.fx||{};if(!$('fxsrv').options.length&&c.id)$('fxsrv').replaceChildren(el('option',{value:c.id,textContent:c.name||c.id}));desk?.fs?.exists(DIR+'/mc').then(x=>{$('mcold').hidden=!x}).catch(()=>{});if(!c.id)$('fxset').open=true;fxTick()}
+$('fxopen').onclick=()=>open1(FXSITE)().catch(e=>{$('mcmsg').textContent=e.message});$('fxver').onclick=()=>{if(fxUrl)open1(fxUrl)().catch(e=>{$('mcmsg').textContent=e.message})};
+$('fxsave').onclick=async()=>{const k=$('fxkey').value.trim();$('fxkey').value='';try{need();await putKey('falix',k);$('mcmsg').textContent=k?'鍵を保存しました。「サーバーを読みこむ」を押してください。':'鍵を消しました。'}catch(e){$('mcmsg').textContent=e.message}};
+$('fxlist').onclick=fxDo(async()=>{const d=await fx('/servers?limit=100'),l=(Array.isArray(d)?d:[]).map(x=>({id:String(x.id??x.server_id??''),name:String(x.name||x.id||'')})).filter(x=>/^\d+$/.test(x.id));if(!l.length)throw new Say('サーバーがありません。FalixNodesのページで、先に1つ作ってください。');
+  $('fxsrv').replaceChildren(...l.map(x=>el('option',{value:x.id,textContent:x.name})));const c=l.find(x=>x.id===cfg.fx?.id)||l[0];$('fxsrv').value=c.id;cfg.fx=c;fxAddr='';save();$('fxset').open=false;await fxLook();fxTick()});
+$('fxsrv').onchange=()=>{const o=$('fxsrv').selectedOptions[0];cfg.fx={id:o.value,name:o.textContent};fxAddr='';save();$('fxsee').click()};
+$('fxstart').onclick=fxDo(async()=>{await fxPower('start');fxTick()});$('fxstop').onclick=fxDo(()=>fxPower('stop'));$('fxsee').onclick=fxDo(async()=>{await fxLook();fxTick()});
+$('mcadd').onclick=fxDo(async()=>{const n=$('mcname').value.trim();if(!/^\w{3,16}$/.test(n))throw new Say('Minecraftの名前を、半角で正しく書いてください。');await fxCmd('whitelist add '+n);$('mcname').value=''});
+$('mcsend').onclick=fxDo(async()=>{await fxCmd($('mccmd').value.replace(/^\s*\//,''));$('mccmd').value=''});
+$('mcodir').onclick=()=>desk.childProcess.exec('explorer "%LOCALAPPDATA%\\OmakaseButton\\mc"').catch(()=>{});
+let mcSure=0;$('mcodel').onclick=async()=>{const m=$('mcmsg');if(Date.now()-mcSure>8000){mcSure=Date.now();m.textContent='前のワールドを、このパソコンから全部消します。元にはもどせません。よければ、もう一度押してください。';return}mcSure=0;try{await desk.fs.rm(DIR+'/mc',{recursive:true,force:true});m.textContent='消しました。'}catch(e){m.textContent='消せませんでした：'+(e.message||'')}drawMc()};
 
 /* ---- ボタン ---- */
 $('send').onclick=()=>submit($('box').value);$('mic').onclick=listen;$('stop').onclick=halt;
@@ -1790,7 +1808,6 @@ $('close').onclick=()=>{if(!$('hello').hidden)return;pinning=false;size(true)};
 let quitT=0;
 $('quit').onclick=async()=>{const b=$('quit');
   if(running){if(cfg.bg){await size(true);desk.notification.show({body:tr('裏で続けています。画面右下のアイコンから戻せます。')}).catch(()=>{});return desk.window.hide().catch(()=>{})}return tell('AIが動いているため閉じることができません。')}
-  if(mcP)return tell('マイクラサーバーが動いているため閉じることができません。先に止めてください。');
   if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='閉じる？';clearTimeout(quitT);quitT=setTimeout(()=>{b.dataset.sure='';b.textContent='✕'},4000);return}
   clearTimeout(quitT);b.disabled=true;stat('閉じています…');
   try{shareOff();await flush().catch(console.error);if(cfg.remote)await remoteOn(false);if(cfg.cli)await cliOn(false);await desk.tray.remove().catch(()=>{});await(await hand()).call('quit');await sleep(2500)}catch(e){console.error(e)} // 閉じられたら、ここから先は動かない
