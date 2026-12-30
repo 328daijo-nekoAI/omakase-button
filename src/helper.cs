@@ -61,6 +61,7 @@ static class N {
   [DllImport("user32.dll")] public static extern bool ScreenToClient(IntPtr h, ref Point p);
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
   [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
+  [DllImport("user32.dll")] public static extern int GetWindowLong(IntPtr h, int i);
   [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr a, int x, int y, int w, int t, uint f);
   [StructLayout(LayoutKind.Sequential)] public struct PLACE { public int len, flags, show; public Point min, max; public RECT rc; }
   [DllImport("user32.dll")] public static extern bool GetWindowPlacement(IntPtr h, ref PLACE p);
@@ -180,6 +181,7 @@ static class Program {
       case "unseal": res["text"] = Encoding.UTF8.GetString(System.Security.Cryptography.ProtectedData.Unprotect(Convert.FromBase64String(S(m, "data")), Salt, System.Security.Cryptography.DataProtectionScope.CurrentUser)); break;
       case "quit": Quit(S(m, "how"), res); break;
       case "claude": Process.Start("claude://claude.ai/new?q=" + Uri.EscapeDataString(S(m, "q"))); break;
+      case "top": Top(res); break;
       case "clip": res["text"] = Clip(); break;
       case "shot": Shot(S(m, "display"), res); break;
       case "media": Media(S(m, "key")); break;
@@ -245,6 +247,16 @@ static class Program {
     WaitNew(before, prev, res);
   }
   // このアプリ自身の窓だけを閉じる
+  static bool Mine(IntPtr h) { // この「おまかせボタン」の窓か。同じ題名のフォルダやブラウザのタブは除く
+    if (!Title(h).StartsWith("おまかせボタン", StringComparison.Ordinal)) return false; string p = Proc(h).ToLowerInvariant();
+    return !(p == "explorer" || p == "chrome" || p == "msedge" || p == "firefox" || p == "brave" || p.Length == 0);
+  }
+  static void Top(Dictionary<string, object> res) { // ほかの窓の後ろに回らないように、一番上に固定する。入力先は変えない
+    bool was = true; int n = 0;
+    N.EnumWindows(delegate(IntPtr h, IntPtr x) { if (!N.IsWindowVisible(h) || N.IsIconic(h) || !Mine(h)) return true;
+      if ((N.GetWindowLong(h, -20) & 8) == 0) was = false; N.SetWindowPos(h, new IntPtr(-1), 0, 0, 0, 0, 0x13); n++; return true; }, IntPtr.Zero);
+    res["was"] = was && n > 0; res["count"] = n;
+  }
   static void Quit(string how, Dictionary<string, object> res) {
     int n = 0;
     N.EnumWindows(delegate(IntPtr h, IntPtr x) {
@@ -750,6 +762,14 @@ static class Auth {
   const string Token = "https://securetoken.googleapis.com/v1/token", GPage = "https://accounts.google.com/o/oauth2/v2/auth", GToken = "https://oauth2.googleapis.com/token", GRevoke = "https://oauth2.googleapis.com/revoke";
 #endif
   static string E(string s) { return Uri.EscapeDataString(s); }
+  static void Front(string mark) { // 開いたログインのページが、ほかの窓の後ろにかくれないように前へ出す
+    Thread t = new Thread(delegate() { try { for (int i = 0; i < 60; i++) { Thread.Sleep(200); IntPtr hit = IntPtr.Zero;
+        N.EnumWindows(delegate(IntPtr h, IntPtr x) { if (!N.IsWindowVisible(h)) return true; StringBuilder b = new StringBuilder(300); N.GetWindowText(h, b, 300); if (b.ToString().IndexOf(mark, StringComparison.Ordinal) < 0) return true; hit = h; return false; }, IntPtr.Zero);
+        if (hit == IntPtr.Zero) continue; if (N.IsIconic(hit)) N.ShowWindow(hit, 9);
+        uint pid, a = N.GetWindowThreadProcessId(N.GetForegroundWindow(), out pid), me = N.GetCurrentThreadId(); bool at = a != 0 && a != me && N.AttachThreadInput(me, a, true);
+        try { N.SetForegroundWindow(hit); } finally { if (at) N.AttachThreadInput(me, a, false); } return; } } catch { } });
+    t.IsBackground = true; t.Start();
+  }
   static string Rnd() { byte[] b = new byte[32]; using (System.Security.Cryptography.RandomNumberGenerator r = System.Security.Cryptography.RandomNumberGenerator.Create()) r.GetBytes(b); return Convert.ToBase64String(b).TrimEnd('=').Replace('+', '-').Replace('/', '_'); }
   static Dictionary<string, object> O(params object[] kv) { Dictionary<string, object> d = new Dictionary<string, object>(); for (int i = 0; i < kv.Length; i += 2) d[(string)kv[i]] = kv[i + 1]; return d; }
   static int Bad(string code, string text) { Program.Say(O("ev", "error", "code", code, "text", text)); return 1; }
@@ -806,13 +826,14 @@ static class Auth {
     try {
       Dictionary<string, object> c = Program.Parse(new StreamReader(Console.OpenStandardInput(), new UTF8Encoding(false)).ReadLine()); if (Program.Str(c, "op").StartsWith("g-")) return Google(c, Program.Str(c, "op")); string key = Program.Str(c, "key"), page = Program.Str(c, "page");
       if (Program.Str(c, "op") == "refresh") return Give(key, Program.Str(c, "refresh"), "");
-      System.Net.Sockets.TcpListener l = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0), l6 = null; l.Start(); int port = ((System.Net.IPEndPoint)l.LocalEndpoint).Port;
+      System.Net.Sockets.TcpListener l = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 47821), l6 = null; // いつも同じ番号なら、ブラウザの「常に許可」が次も効く
+      try { l.Start(); } catch { l = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0); l.Start(); } int port = ((System.Net.IPEndPoint)l.LocalEndpoint).Port;
       try { l6 = new System.Net.Sockets.TcpListener(System.Net.IPAddress.IPv6Loopback, port); l6.Start(); } catch { l6 = null; }
       string path = "/" + Rnd(), host = "localhost:" + port, url = "http://" + host + path;
 #if TEST
       Program.Say(O("ev", "url", "url", url));
 #else
-      Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); Program.Say(O("ev", "open"));
+      Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); Program.Say(O("ev", "open", "url", url)); Front("おまかせボタン ログイン");
 #endif
       DateTime end = DateTime.UtcNow.AddMinutes(5); string got = "", access = "";
       while (got == "") {
