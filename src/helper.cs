@@ -62,6 +62,12 @@ static class N {
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
   [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
   [DllImport("user32.dll")] public static extern int GetWindowLong(IntPtr h, int i);
+  [DllImport("user32.dll")] public static extern bool IsWindow(IntPtr h);
+  [DllImport("user32.dll")] public static extern int SetWindowRgn(IntPtr h, IntPtr r, bool redraw);
+  [DllImport("gdi32.dll")] public static extern IntPtr CreateRectRgn(int a, int b, int c, int d);
+  [DllImport("gdi32.dll")] public static extern IntPtr CreateRoundRectRgn(int a, int b, int c, int d, int w, int h);
+  [DllImport("gdi32.dll")] public static extern int CombineRgn(IntPtr o, IntPtr a, IntPtr b, int mode);
+  [DllImport("gdi32.dll")] public static extern bool DeleteObject(IntPtr o);
   [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr a, int x, int y, int w, int t, uint f);
   [StructLayout(LayoutKind.Sequential)] public struct PLACE { public int len, flags, show; public Point min, max; public RECT rc; }
   [DllImport("user32.dll")] public static extern bool GetWindowPlacement(IntPtr h, ref PLACE p);
@@ -102,6 +108,8 @@ static class Program {
 
   [MTAThread] static int Main(string[] args) {
     if (args.Length > 0 && args[0] == "share") { try { N.SetProcessDpiAwarenessContext(new IntPtr(-4)); } catch { } J.MaxJsonLength = int.MaxValue; ovh = new IntPtr(-1); return Share.Run(); }
+    if (args.Length > 0 && args[0] == "net") { J.MaxJsonLength = int.MaxValue; return Fetch(); }
+    if (args.Length > 0 && args[0] == "screen") { try { N.SetProcessDpiAwarenessContext(new IntPtr(-4)); } catch { } J.MaxJsonLength = int.MaxValue; ovh = new IntPtr(-1); return Watch(); }
     if (args.Length > 0 && args[0] == "auth") { J.MaxJsonLength = int.MaxValue; return Auth.Run(); }
     try { if (!N.SetProcessDpiAwarenessContext(new IntPtr(-4))) N.SetProcessDPIAware(); } catch { N.SetProcessDPIAware(); }
     J.MaxJsonLength = int.MaxValue;
@@ -179,11 +187,14 @@ static class Program {
       case "chrome": Chrome(res); break;
       case "seal": res["data"] = Convert.ToBase64String(System.Security.Cryptography.ProtectedData.Protect(Encoding.UTF8.GetBytes(S(m, "text")), Salt, System.Security.Cryptography.DataProtectionScope.CurrentUser)); break;
       case "unseal": res["text"] = Encoding.UTF8.GetString(System.Security.Cryptography.ProtectedData.Unprotect(Convert.FromBase64String(S(m, "data")), Salt, System.Security.Cryptography.DataProtectionScope.CurrentUser)); break;
-      case "quit": Quit(S(m, "how"), res); break;
+      case "quit": Me(S(m, "size")); Quit(S(m, "how"), res); break;
       case "claude": Process.Start("claude://claude.ai/new?q=" + Uri.EscapeDataString(S(m, "q"))); break;
-      case "top": Top(res); break;
+      case "pin": res["done"] = Me(S(m, "size")) != IntPtr.Zero; Undo(); Pin(S(m, "on") == "1"); break;
+      case "shape": Me(S(m, "w") + "," + S(m, "h")); Shape(S(m, "w"), S(m, "h"), S(m, "r"), res); break;
       case "clip": res["text"] = Clip(); break;
-      case "shot": Shot(S(m, "display"), res); break;
+      case "photo": { Rectangle pa; noCur = true; try { byte[] j = null; int[] ws = { 1280, 1280, 1024, 800 }; long[] qs = { 75L, 50L, 45L, 35L };
+        for (int i = 0; i < ws.Length; i++) { j = Snap(S(m, "display"), out pa, ws[i], qs[i]); if (j.Length <= 170000) break; } if (j.Length > 170000) throw No("画面が大きすぎて送れませんでした");
+        res["d"] = Convert.ToBase64String(j); if (B(m, "full")) res["f"] = Convert.ToBase64String(Snap(S(m, "display"), out pa, 100000, 88L)); } finally { noCur = false; } break; }
       case "media": Media(S(m, "key")); break;
       case "voice": Tap(0x5B, 0x48); break;
       default: throw No("unknown command");
@@ -247,17 +258,44 @@ static class Program {
     WaitNew(before, prev, res);
   }
   // このアプリ自身の窓だけを閉じる
-  static bool Mine(IntPtr h) { // この「おまかせボタン」の窓か。同じ題名のフォルダやブラウザのタブは除く
-    if (!Title(h).StartsWith("おまかせボタン", StringComparison.Ordinal)) return false; string p = Proc(h).ToLowerInvariant();
+  static IntPtr me; // この「おまかせボタン」の窓。Claude本体でこのページを開くと題名が似るので、題名だけでなく大きさも合うものを1つだけ選ぶ
+  static bool Named(IntPtr h) { string t = Title(h); if (t != "おまかせボタン" && t != "おまかせボタン (Artifact)") return false; string p = Proc(h).ToLowerInvariant();
     return !(p == "explorer" || p == "chrome" || p == "msedge" || p == "firefox" || p == "brave" || p.Length == 0);
   }
-  static void Top(Dictionary<string, object> res) { // ほかの窓の後ろに回らないように、一番上に固定する。入力先は変えない
-    bool was = true; int n = 0;
-    N.EnumWindows(delegate(IntPtr h, IntPtr x) { if (!N.IsWindowVisible(h) || N.IsIconic(h) || !Mine(h)) return true;
-      if ((N.GetWindowLong(h, -20) & 8) == 0) was = false; N.SetWindowPos(h, new IntPtr(-1), 0, 0, 0, 0, 0x13); n++; return true; }, IntPtr.Zero);
-    res["was"] = was && n > 0; res["count"] = n;
+  static IntPtr Me(string size) {
+    if (me != IntPtr.Zero && N.IsWindow(me)) return me; me = IntPtr.Zero; string[] v = size.Split(','); double w, t; if (v.Length != 2 || !double.TryParse(v[0], out w) || !double.TryParse(v[1], out t) || w < 20) return me;
+    N.EnumWindows(delegate(IntPtr h, IntPtr x) { if (!N.IsWindowVisible(h) || !Named(h)) return true; Rectangle a = Rect(h); double k = a.Width / w; if (k < 0.9 || k > 5 || Math.Abs(a.Height - t * k) > 5 * k) return true; me = h; return false; }, IntPtr.Zero); return me;
+  }
+  static bool Mine(IntPtr h) { return h == me && me != IntPtr.Zero; }
+  static void Undo() { // 前のVersionが、Claude本体の窓まで一番上に固定していたのを元にもどす
+    N.EnumWindows(delegate(IntPtr h, IntPtr x) { if (h != me && Title(h).StartsWith("おまかせボタン", StringComparison.Ordinal) && Proc(h).ToLowerInvariant().Contains("claude") && (N.GetWindowLong(h, -20) & 8) != 0) N.SetWindowPos(h, new IntPtr(-2), 0, 0, 0, 0, 0x13); return true; }, IntPtr.Zero);
+  }
+  static volatile bool pin; static Thread pinT;
+  static void Pin(bool on) { // ほかの窓（Claude本体も）を押しても、この窓を手前に置き続ける
+    pin = on; if (!on || pinT != null) return;
+    pinT = new Thread(delegate() { List<IntPtr> w = new List<IntPtr>(); IntPtr last = IntPtr.Zero; int n = 0, back = 0;
+      while (true) { Thread.Sleep(250); if (!pin) { last = IntPtr.Zero; continue; } try {
+        IntPtr f = N.GetForegroundWindow(); bool moved = f != last; last = f;
+        if (moved || n++ % 8 == 0) { List<IntPtr> x = new List<IntPtr>(); N.EnumWindows(delegate(IntPtr h, IntPtr p) { if (N.IsWindowVisible(h) && Mine(h)) x.Add(h); return true; }, IntPtr.Zero); w = x; }
+        if (n % 80 == 0) back = 0;
+        foreach (IntPtr h in w) { if (!pin || !N.IsWindowVisible(h)) continue;
+          if (N.IsIconic(h)) { if (back++ < 6) N.ShowWindow(h, 4); else continue; }
+          if ((moved && f != h) || (N.GetWindowLong(h, -20) & 8) == 0) N.SetWindowPos(h, new IntPtr(-1), 0, 0, 0, 0, 0x13); } } catch { } } });
+    pinT.IsBackground = true; pinT.Start();
+  }
+  static void Shape(string w, string h, string r, Dictionary<string, object> res) { // 見えている形に窓を切りぬく。すき間は後ろの窓が見えて、押せる
+    IntPtr win = me != IntPtr.Zero && N.IsWindow(me) && N.IsWindowVisible(me) && !N.IsIconic(me) ? me : IntPtr.Zero;
+    if (win == IntPtr.Zero) { res["done"] = false; return; }
+    if (r.Length == 0) { res["done"] = N.SetWindowRgn(win, IntPtr.Zero, true) != 0; return; }
+    Rectangle a = Rect(win); double dw = double.Parse(w), dh = double.Parse(h), k = a.Width / dw;
+    if (k < 0.5 || Math.Abs(a.Height - dh * k) > 4 * k) { res["done"] = false; res["stale"] = true; return; } // 大きさがまだ変わりきっていない
+    IntPtr all = N.CreateRectRgn(0, 0, 0, 0);
+    foreach (string one in r.Split(';')) { string[] v = one.Split(','); double[] d = new double[5]; for (int i = 0; i < 5; i++) d[i] = double.Parse(v[i]) * k;
+      IntPtr g = N.CreateRoundRectRgn((int)Math.Floor(d[0]), (int)Math.Floor(d[1]), (int)Math.Ceiling(d[0] + d[2]) + 1, (int)Math.Ceiling(d[1] + d[3]) + 1, (int)(d[4] * 2), (int)(d[4] * 2)); N.CombineRgn(all, all, g, 2); N.DeleteObject(g); }
+    bool ok = N.SetWindowRgn(win, all, true) != 0; if (!ok) N.DeleteObject(all); res["done"] = ok;
   }
   static void Quit(string how, Dictionary<string, object> res) {
+    pin = false;
     if (how == "end") { End(res); return; } int n = 0;
     N.EnumWindows(delegate(IntPtr h, IntPtr x) {
       if (!Mine(h)) return true;
@@ -275,23 +313,82 @@ static class Program {
     res["count"] = n;
   }
   // ---- 画面リモート用 ----
-  public static byte[] Snap(string display, out Rectangle a) {
+  // 通信を1回だけ行う。中身をファイルに書かず、このプログラムの中だけで受け渡す
+  static int Fetch() {
+    Dictionary<string, object> o = new Dictionary<string, object>(); o["ev"] = "net";
+    try {
+      Dictionary<string, object> m = Parse(new StreamReader(Console.OpenStandardInput(), new UTF8Encoding(false)).ReadLine());
+      Uri u = new Uri(S(m, "url")); if (u.Scheme != "https" && !(u.Scheme == "http" && (u.Host == "localhost" || u.Host == "127.0.0.1"))) throw No("https only");
+      System.Net.ServicePointManager.SecurityProtocol |= (System.Net.SecurityProtocolType)3072; System.Net.ServicePointManager.Expect100Continue = false;
+      System.Net.HttpWebRequest q = (System.Net.HttpWebRequest)System.Net.WebRequest.Create(u); int ms = (int)(D(m, "max") * 1000);
+      q.Method = S(m, "method"); q.Timeout = ms; q.ReadWriteTimeout = ms; q.AllowAutoRedirect = false; q.UserAgent = "OmakaseButton"; q.Accept = "*/*"; q.KeepAlive = false;
+      object v; if (m.TryGetValue("headers", out v) && v is System.Collections.IEnumerable) foreach (object x in (System.Collections.IEnumerable)v) {
+        string l = x.ToString(); int c = l.IndexOf(':'); if (c < 1) continue; string k = l.Substring(0, c).Trim(), w = l.Substring(c + 1).Trim();
+        if (k.ToLowerInvariant() == "accept") q.Accept = w; else if (k.ToLowerInvariant() == "content-type") q.ContentType = w; else if (k.ToLowerInvariant() == "user-agent") q.UserAgent = w; else q.Headers[k] = w; }
+      if (S(m, "key").Length > 0) q.Headers["Authorization"] = "Bearer " + S(m, "key");
+      if (Has(m, "body")) { byte[] b = Encoding.UTF8.GetBytes(S(m, "body")); if (q.ContentType == null) q.ContentType = "application/json"; q.ContentLength = b.Length; using (Stream t = q.GetRequestStream()) t.Write(b, 0, b.Length); }
+      else if (q.Method != "GET") q.ContentLength = 0;
+      System.Net.HttpWebResponse a; try { a = (System.Net.HttpWebResponse)q.GetResponse(); } catch (System.Net.WebException e) { a = e.Response as System.Net.HttpWebResponse; if (a == null) throw; }
+      using (a) using (Stream t = a.GetResponseStream()) using (MemoryStream z = new MemoryStream()) { byte[] f = new byte[32768]; int n; while ((n = t.Read(f, 0, f.Length)) > 0) { z.Write(f, 0, n); if (z.Length > 8000000) throw No("too big"); } o["st"] = (int)a.StatusCode; o["b"] = Convert.ToBase64String(z.ToArray()); }
+    } catch (System.Net.WebException e) { o["err"] = e.Message; o["unsent"] = e.Status == System.Net.WebExceptionStatus.NameResolutionFailure || e.Status == System.Net.WebExceptionStatus.ConnectFailure || e.Status == System.Net.WebExceptionStatus.SecureChannelFailure || e.Status == System.Net.WebExceptionStatus.ProxyNameResolutionFailure; }
+    catch (Exception e) { o["err"] = e.Message; }
+    Say(o); return 0;
+  }
+  // クラウド経由で見せる時。頼まれた時だけ1枚写し、前と同じなら送らない。暗号化はアプリ側で行う
+  static int Watch() {
+    StreamReader r = new StreamReader(Console.OpenStandardInput(), new UTF8Encoding(false)); Dictionary<string, object> c = Parse(r.ReadLine()); Deny(c); bool ctl = B(c, "control");
+    Dictionary<string, object> k = new Dictionary<string, object>(); k["ev"] = "ready"; k["name"] = Environment.MachineName;
+#if TEST
+    k["displays"] = new object[0];
+#else
+    Displays(k);
+#endif
+    Say(k); Rectangle a = Rectangle.Empty; string last = "", line;
+    while ((line = r.ReadLine()) != null) {
+      Dictionary<string, object> o = new Dictionary<string, object>();
+      try {
+        Dictionary<string, object> m = Parse(line); string cmd = S(m, "cmd");
+        if (cmd == "stop") break;
+        if (cmd == "act") {
+          if (!ctl || a.IsEmpty) continue; Dictionary<string, object> q = m["o"] as Dictionary<string, object>;
+#if TEST
+          o["ev"] = "act"; o["o"] = q; Say(o);
+#else
+          if (q != null) RemoteAct(q, a);
+#endif
+          continue;
+        }
+        if (cmd != "snap") continue;
+        byte[] j = null; int[] ws = { 1280, 1280, 1024, 800 }; long[] qs = { 55L, 35L, 35L, 30L };
+        for (int i = 0; i < ws.Length; i++) { j = Snap(S(m, "display"), out a, ws[i], qs[i]); if (j.Length <= 170000) break; }
+        if (j.Length > 170000) throw No("画面が大きすぎて送れませんでした");
+        string x; using (System.Security.Cryptography.SHA256 sh = System.Security.Cryptography.SHA256.Create()) x = Convert.ToBase64String(sh.ComputeHash(j));
+        o["ev"] = "shot"; o["n"] = m["n"]; if (x != last || B(m, "force")) o["d"] = Convert.ToBase64String(j); last = x;
+      } catch (Exception e) { o["ev"] = "shot"; o["err"] = e.Message; }
+      if (o.Count > 0) Say(o);
+    }
+    return 0;
+  }
+  public static byte[] Snap(string display, out Rectangle a) { return Snap(display, out a, 1280, 55L); }
+  static byte[] Snap(string display, out Rectangle a, int maxW, long ql) {
 #if TEST
     a = new Rectangle(0, 0, 1920, 1080); using (Bitmap b = new Bitmap(960, 540)) { using (Graphics g = Graphics.FromImage(b)) { g.Clear(Color.DarkBlue); g.FillRectangle(Brushes.Orange, 480, 0, 480, 540); } return Jpeg(b, 60L); }
 #else
-    a = AreaOf(display).Bounds; double k = Math.Max(1.0, a.Width / 1280.0);
+    a = AreaOf(display).Bounds; double k = Math.Max(1.0, a.Width / (double)maxW);
     using (Bitmap f = new Bitmap(a.Width, a.Height, PixelFormat.Format24bppRgb))
     using (Bitmap b = new Bitmap((int)(a.Width / k), (int)(a.Height / k), PixelFormat.Format24bppRgb)) {
       using (Graphics g = Graphics.FromImage(f)) {
         g.CopyFromScreen(a.Location, Point.Empty, a.Size);
         N.EnumWindows(delegate(IntPtr h, IntPtr x) { if (N.IsWindowVisible(h) && !N.IsIconic(h) && Private(h)) { int cl = 0; try { N.DwmGetWindowAttribute(h, 14, out cl, 4); } catch { } Rectangle r = Rect(h); if (cl == 0) hide.Add(r); } return true; }, IntPtr.Zero);
         foreach (Rectangle z in hide) { Rectangle c = Rectangle.Intersect(z, a0(a)); if (c.IsEmpty) continue; c.Offset(-a.X, -a.Y); g.FillRectangle(Brushes.DimGray, c); } hide.Clear();
+        Point cp; if (!noCur && N.GetCursorPos(out cp) && a.Contains(cp)) using (Pen w = new Pen(Color.White, 6)) using (Pen e = new Pen(Color.OrangeRed, 3)) { Rectangle z = new Rectangle(cp.X - a.X - 11, cp.Y - a.Y - 11, 22, 22); g.DrawEllipse(w, z); g.DrawEllipse(e, z); }
       }
       using (Graphics g = Graphics.FromImage(b)) { g.InterpolationMode = InterpolationMode.Bilinear; g.DrawImage(f, 0, 0, b.Width, b.Height); }
-      return Jpeg(b, 55L);
+      return Jpeg(b, ql);
     }
 #endif
   }
+  static bool noCur;
   static Rectangle a0(Rectangle a) { return a; }
   static readonly List<Rectangle> hide = new List<Rectangle>();
   static bool Private(IntPtr h) { // 見せないと決めたアプリと、パスワード管理アプリ
@@ -324,16 +421,6 @@ static class Program {
   static string Clip() {
     string t = ""; Thread th = new Thread(delegate() { try { if (Clipboard.ContainsText()) t = Clipboard.GetText(); } catch { } });
     th.SetApartmentState(ApartmentState.STA); th.Start(); th.Join(3000); return t;
-  }
-  static void Shot(string display, Dictionary<string, object> res) {
-    Rectangle a = AreaOf(display).Bounds;
-    string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "おまかせボタン"); Directory.CreateDirectory(dir);
-    string f = Path.Combine(dir, DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".png");
-    using (Bitmap b = new Bitmap(a.Width, a.Height, PixelFormat.Format24bppRgb)) {
-      using (Graphics g = Graphics.FromImage(b)) g.CopyFromScreen(a.Location, Point.Empty, a.Size);
-      b.Save(f, ImageFormat.Png);
-    }
-    res["path"] = f;
   }
   static void Media(string k) {
     switch (k) { case "mute": Tap(0xAD); break; case "down": Tap(0xAE, 0xAE); break; case "up": Tap(0xAF, 0xAF); break; case "next": Tap(0xB0); break; case "play": Tap(0xB3); break; default: throw No("unknown key"); }
