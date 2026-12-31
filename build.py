@@ -9,7 +9,8 @@ zero = "const SUM='" + "0" * 64 + "';"
 assert html.count(zero) == 1
 html = html.replace(zero, "const SUM='" + hashlib.sha256(html.encode("utf-8")).hexdigest() + "';")
 data = html.encode("utf-8")
-for old in glob.glob("versions/v*.html"):  # 最新だけ置く
+num = lambda f: int(re.search(r"v(\d+)\.html$", f).group(1))
+for old in sorted((f for f in glob.glob("versions/v*.html") if num(f) != v), key=num, reverse=True)[1:]:  # 一番新しいものと1つ前だけ置く
     os.remove(old)
 open(f"versions/v{v}.html", "wb").write(data)
 json.dump({"v": v, "name": f"Version 1.{v}", "sha256": hashlib.sha256(data).hexdigest(), "notes": sys.argv[1:]},

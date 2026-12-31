@@ -3,7 +3,7 @@
 Windowsの画面に浮かぶボタンから、声かチャットでClaudeに作業を頼むアプリです。
 
 - `version.json` … 最新のVersionの番号、確認用の値、変更点
-- `versions/` … 最新のVersionだけ（アプリの「アップデートする」はここから受け取ります）
+- `versions/` … 一番新しいVersionと、1つ前だけ（アプリの「アップデートする」はここから受け取ります）
 - `src/` … もとのプログラム
 - `build.py` … `src/` から新しいVersionを作る
 
